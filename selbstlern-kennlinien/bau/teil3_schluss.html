@@ -1,0 +1,398 @@
+
+<!-- ================= PHASE 6: SICHERUNG ================= -->
+<section class="phase" data-titel="Merksatz" data-min="7">
+  <h2>6 · Die Erklärung – ein Satz, der alles trägt</h2>
+  <p class="zeitnote">7 Minuten · Sicherung, bitte ins Heft</p>
+
+  <div class="karte merk"><h4>Merksatz</h4>
+  <p style="font-size:1.15rem"><b>R = U/I darf man immer ausrechnen. Aber nur bei einem ohmschen
+  Leiter kommt bei jeder Spannung derselbe Wert heraus – überall sonst ändert sich mit dem Strom
+  auch die Temperatur, und mit der Temperatur der Widerstand.</b></p>
+  <ul>
+    <li><b>Konstantandraht:</b> bleibt kalt → R = 60 Ω bei jeder Spannung → Kennlinie ist eine
+    <b>Gerade durch den Ursprung</b>. Ohmscher Leiter.</li>
+    <li><b>Glühlämpchen:</b> Strom heizt die Wendel auf rund 2500 K → stärkere Gitterschwingungen →
+    R steigt von 12 Ω auf 131 Ω → Kennlinie wird <b>flacher</b>.</li>
+    <li><b>NTC:</b> Wärme setzt zusätzliche Ladungsträger frei → R fällt von 5,74 kΩ auf 0,44 kΩ →
+    Kennlinie wird <b>steiler</b>.</li>
+  </ul></div>
+
+  <div class="karte"><h4>Und zurück zur Einstiegsfrage</h4>
+  <p>Bei 2 V zeigten Draht und Lämpchen 60 Ω und 62,5 Ω – ununterscheidbar. Bei 12 V stehen 60 Ω
+  gegen 131 Ω. <b>Die eine Messung war nicht falsch, sie war nur nicht übertragbar.</b> Sie galt
+  für genau einen Betriebspunkt. Wer aus ihr auf andere Spannungen schließt, unterstellt
+  stillschweigend, das Bauteil sei ohmsch – und genau das muss man erst nachweisen.</p>
+  <p style="margin-top:.6rem"><b>Vergleicht mit eurer Prognose aus Phase 1.</b> Wenn ihr falsch
+  lagt: Was war der Denkfehler – habt ihr den Widerstand für eine feste Eigenschaft gehalten,
+  oder habt ihr ihn direkt von der Spannung abhängen lassen?</p></div>
+
+  <h3>Selbstcheck</h3>
+  <p>Ein Bauteil zeigt bei 3 V einen Widerstand von 50 Ω und bei 9 V ebenfalls 50 Ω. Was folgt daraus?</p>
+  <div class="mc" id="mc-check" data-label="Selbstcheck"></div>
+  <div class="rueck" id="rueck-check"></div>
+
+  <details><summary>Für Genaue: Ist „ohmsch" eigentlich eine Eigenschaft des Materials?
+    <span class="stern">★ Vertiefung</span></summary>
+    <p>In vielen Büchern steht sinngemäß: <i>„Metalle werden beim Erwärmen hochohmiger. Konstantan
+    dagegen hat einen konstanten Widerstand."</i> Das klingt, als sei Konstantan kein Metall.</p>
+    <p><b>Genauer:</b> Konstantan <i>ist</i> ein Metall – eine Legierung aus etwa 55 % Kupfer und
+    44 % Nickel – und in ihm gilt derselbe Mechanismus wie in jedem anderen Metall. Nur ist sein
+    Temperaturkoeffizient durch die Mischung fast auf null gebracht: rund 4·10⁻⁵ pro Kelvin
+    gegenüber 3,9·10⁻³ bei reinem Kupfer, also etwa <b>hundertmal kleiner</b>. Deshalb heißt er so.</p>
+    <p><b>Und daraus folgt das eigentlich Interessante:</b> „Ohmsch" ist gar keine Stoffklasse,
+    sondern eine <b>Betriebsbedingung</b> – nämlich <i>konstante Temperatur</i>. Ein Kupferdraht ist
+    ohmsch, solange man ihn kühl hält. Sogar die Glühwendel ist bei jeder <i>festen</i> Temperatur
+    ein sauberer ohmscher Leiter; krumm wird ihre Kennlinie nur, weil sich beim Durchfahren der
+    Spannung die Temperatur mitändert. Man misst also nie „das Bauteil", sondern immer
+    „das Bauteil bei dieser Temperatur".</p>
+  </details>
+
+  <div class="lehrer"><h4>Sicherung</h4>
+  <p><b>An die Tafel gehören</b> der Merksatz und die drei Spiegelstriche – mehr nicht. Die
+  Zahlenwerte dürfen weg, die Richtungen (konstant / steigt / fällt) nicht.</p>
+  <p><b>Der Vertiefungskasten</b> ist die Stelle, an der dieses Material dem üblichen Schulbuchtext
+  widerspricht: Nicht „Konstantan ist anders als Metall", sondern „Konstantan ist ein Metall mit
+  weggezüchtetem Temperaturkoeffizienten". Für starke Klassen lohnt es, das ins Plenum zu heben –
+  es räumt die Vorstellung ab, es gebe zwei Sorten von Stoffen.</p>
+  <p><b>Anschluss:</b> nächste Stunde Reihen- und Parallelschaltung, oder direkt der NTC als
+  Temperatursensor in einer Schaltung (Spannungsteiler).</p></div>
+</section>
+
+<!-- ================= PHASE 7: AUFGABEN ================= -->
+<section class="phase" data-titel="Aufgaben" data-min="18">
+  <h2>7 · Aufgaben</h2>
+  <p class="zeitnote">18 Minuten · A1–A3 alle, A4/A5 für Schnelle · Lösungen jeweils darunter</p>
+
+  <div class="aufgabe">
+    <p><span class="nr">A1</span> Zeichnet in das erste Feld die <b>Schaltung</b>, mit der man eine
+    Kennlinie aufnimmt (Spannungsquelle regelbar, Bauteil, Amperemeter, Voltmeter – achtet darauf,
+    welches Messgerät in Reihe und welches parallel liegt). Skizziert im zweiten Feld die
+    <b>beiden Kennlinien</b> in ein I-U-Diagramm: Konstantandraht und Glühlämpchen.</p>
+    <div class="zeichenfeld" data-zid="a1a" data-titel="a) Schaltung zur Kennlinienaufnahme" data-label="Skizze a) Schaltung" data-hoehe="300"></div>
+    <div class="zeichenfeld" data-zid="a1b" data-titel="b) I-U-Diagramm mit beiden Kennlinien" data-label="Skizze b) Kennlinien" data-hoehe="300"></div>
+    <details class="gesperrt" data-fuer="zeichnung:a1a,zeichnung:a1b">
+      <summary>Lösung A1</summary>
+      <div class="bild">
+        <svg viewBox="0 0 520 175" role="img" aria-label="Schaltung und Kennlinien als Lösung">
+          <rect x="0" y="0" width="520" height="175" fill="#fff"/>
+          <!-- Schaltung -->
+          <text x="120" y="16" font-size="12" text-anchor="middle" fill="#0b5aa0" font-weight="bold">a) Schaltung</text>
+          <rect x="30" y="30" width="180" height="90" fill="none" stroke="#1a2229" stroke-width="2"/>
+          <circle cx="30" cy="75" r="13" fill="#fff" stroke="#1a2229" stroke-width="2"/>
+          <text x="30" y="80" font-size="12" text-anchor="middle">U</text>
+          <path d="M22 68 l16 0" stroke="#1a2229" stroke-width="1.2"/>
+          <line x1="55" y1="24" x2="75" y2="36" stroke="#c62828" stroke-width="1.6"/>
+          <circle cx="105" cy="30" r="12" fill="#fff" stroke="#1a2229" stroke-width="2"/>
+          <text x="105" y="35" font-size="12" text-anchor="middle">A</text>
+          <rect x="145" y="22" width="46" height="16" fill="#dfe7ec" stroke="#1a2229" stroke-width="2"/>
+          <text x="168" y="52" font-size="10" text-anchor="middle" fill="#4a5560">Bauteil</text>
+          <line x1="145" y1="120" x2="145" y2="140" stroke="#1a2229" stroke-width="2"/>
+          <line x1="191" y1="120" x2="191" y2="140" stroke="#1a2229" stroke-width="2"/>
+          <line x1="145" y1="140" x2="191" y2="140" stroke="#1a2229" stroke-width="2"/>
+          <circle cx="168" cy="140" r="12" fill="#fff" stroke="#1a2229" stroke-width="2"/>
+          <text x="168" y="145" font-size="12" text-anchor="middle">V</text>
+          <text x="120" y="167" font-size="10.5" text-anchor="middle" fill="#4a5560">A in Reihe · V parallel zum Bauteil</text>
+          <!-- Kennlinien -->
+          <text x="380" y="16" font-size="12" text-anchor="middle" fill="#0b5aa0" font-weight="bold">b) Kennlinien</text>
+          <line x1="290" y1="140" x2="500" y2="140" stroke="#14202a" stroke-width="1.4"/>
+          <line x1="290" y1="140" x2="290" y2="26" stroke="#14202a" stroke-width="1.4"/>
+          <text x="497" y="155" font-size="10.5" text-anchor="end" fill="#14202a">U</text>
+          <text x="284" y="32" font-size="10.5" text-anchor="end" fill="#14202a">I</text>
+          <line x1="290" y1="140" x2="480" y2="34" stroke="#1565c0" stroke-width="2.4"/>
+          <path d="M290 140 C 340 110, 400 88, 480 78" fill="none" stroke="#c62828" stroke-width="2.4"/>
+          <text x="452" y="30" font-size="10.5" fill="#1565c0" text-anchor="end">Draht: Gerade</text>
+          <text x="478" y="95" font-size="10.5" fill="#c62828" text-anchor="end">Lämpchen: flacher werdend</text>
+        </svg>
+      </div>
+      <p><b>Zur Schaltung:</b> Das <b>Amperemeter liegt in Reihe</b> (der zu messende Strom muss
+      hindurch), das <b>Voltmeter parallel</b> zum Bauteil (es misst die Spannung <i>über</i> ihm).
+      Vertauscht man beides, schließt das Amperemeter die Quelle kurz.</p>
+      <p><b>Zu den Kennlinien:</b> Beide beginnen im Ursprung – ohne Spannung kein Strom. Der Draht
+      ergibt eine <b>Gerade</b>, das Lämpchen eine nach unten <b>abbiegende</b> Kurve, weil bei
+      höherer Spannung der wachsende Widerstand den Stromzuwachs bremst.</p>
+      <p><b>Häufiger Fehler:</b> die Lämpchenkurve nach <i>oben</i> biegen. Das wäre ein Bauteil mit
+      <i>sinkendem</i> Widerstand – also ein NTC, nicht ein Lämpchen.</p>
+    </details>
+  </div>
+
+  <div class="aufgabe">
+    <p><span class="nr">A2</span> An zwei unbekannten Bauteilen wurde gemessen. Berechnet jeweils
+    R = U/I für alle drei Betriebspunkte und entscheidet begründet, welches Bauteil ein ohmscher
+    Leiter ist.</p>
+    <table>
+      <tr><th>U in V</th><td>2,0</td><td>6,0</td><td>12,0</td></tr>
+      <tr><th>Bauteil X: I in mA</th><td>33,3</td><td>100,0</td><td>200,0</td></tr>
+      <tr><th>Bauteil Y: I in mA</th><td>32,0</td><td>60,8</td><td>91,5</td></tr>
+    </table>
+    <textarea id="t-a2" data-label="A2 – ohmsch oder nicht" style="min-height:6rem"></textarea>
+    <details class="gesperrt" data-fuer="t-a2" data-min="40"><summary>Lösung A2</summary>
+      <p><b>Bauteil X:</b> 2,0/0,0333 = 60 Ω · 6,0/0,100 = 60 Ω · 12,0/0,200 = 60 Ω.
+      Dreimal derselbe Wert → <b>ohmscher Leiter</b> (der Konstantandraht).</p>
+      <p><b>Bauteil Y:</b> 2,0/0,0320 = 62,5 Ω · 6,0/0,0608 = 98,7 Ω · 12,0/0,0915 = 131,1 Ω.
+      Der Widerstand mehr als verdoppelt sich → <b>kein ohmscher Leiter</b> (das Glühlämpchen).</p>
+      <p><b>Abgrenzung:</b> Falsch wäre „Y hat keinen Widerstand von 131 Ω, weil R sich ändert".
+      R = U/I gilt auch bei Y – für jeden Betriebspunkt einzeln. Nur ist der Wert eben nicht
+      übertragbar.</p>
+    </details>
+  </div>
+
+  <div class="aufgabe">
+    <p><span class="nr">A3</span> Unser Lämpchen zieht bei 12,0 V einen Strom von 91,5 mA.
+    Ein Mitschüler rechnet: <i>„Dann fließen bei der halben Spannung, also 6,0 V, genau
+    45,8 mA – halbe Spannung, halber Strom."</i> Wie groß ist der Betriebswiderstand bei 12 V?
+    Und was ist an der Rechnung falsch? Der tatsächliche Wert bei 6,0 V beträgt 60,8 mA –
+    begründet die Abweichung <b>physikalisch</b>.</p>
+    <textarea id="t-a3" data-label="A3 – Kernaufgabe" style="min-height:7rem"></textarea>
+    <details class="gesperrt" data-fuer="t-a3" data-min="60"><summary>Lösung A3</summary>
+      <p><b>Betriebswiderstand:</b> R = 12,0 V / 0,0915 A = <b>131 Ω</b>.</p>
+      <p><b>Der Denkfehler:</b> Die Rechnung setzt voraus, dass R konstant bleibt – sie behandelt das
+      Lämpchen also als ohmschen Leiter. Genau das ist es nicht.</p>
+      <p><b>Physikalisch:</b> Bei 6,0 V wird nur etwa ein Drittel der Leistung umgesetzt, die Wendel
+      wird deutlich weniger heiß (rund 1900 K statt 2500 K). Ihr Widerstand ist deshalb kleiner:
+      98,7 Ω statt 131 Ω. Ein <b>kleinerer</b> Widerstand lässt <b>mehr</b> Strom durch als erwartet –
+      daher 60,8 mA statt 45,8 mA, also rund <b>33 % mehr</b>.</p>
+      <p><b>Kontrolle:</b> 6,0 V / 0,0608 A = 98,7 Ω – passt zum genannten Wert.</p>
+      <p><b>Abgrenzung:</b> „Die Formel R = U/I gilt hier nicht" ist falsch. Sie gilt. Was nicht gilt,
+      ist die Annahme, R sei bei 6 V derselbe wie bei 12 V.</p>
+    </details>
+  </div>
+
+  <div class="aufgabe">
+    <p><span class="nr">A4</span> <span class="stern">★</span> Beim Erwärmen schwingen die
+    Gitteratome in <b>jedem</b> Festkörper stärker – auch im NTC. Trotzdem sinkt sein Widerstand.
+    Erklärt, welche der beiden Wirkungen (Behinderung / Nachschub) jeweils gewinnt, und sagt
+    voraus: Was passiert mit dem Widerstand eines NTC, wenn man ihn stark <b>abkühlt</b>, etwa auf
+    −40 °C?</p>
+    <textarea id="t-a4" data-label="A4 – zwei Wirkungen" style="min-height:6rem"></textarea>
+    <details class="gesperrt" data-fuer="t-a4" data-min="40"><summary>Lösung A4</summary>
+      <p><b>Im Metall</b> sind die freien Elektronen schon alle vorhanden – Nachschub ist nicht
+      möglich, also gewinnt die Behinderung: R steigt.</p>
+      <p><b>Im Halbleiter</b> sind bei Zimmertemperatur nur sehr wenige Ladungsträger frei. Wärme
+      löst exponentiell viele weitere heraus; dieser Zugewinn ist um Größenordnungen stärker als
+      die zusätzliche Behinderung. Also gewinnt der Nachschub: R fällt.</p>
+      <p><b>Vorhersage beim Abkühlen:</b> Der Widerstand <b>steigt stark an</b> – die Ladungsträger
+      „frieren" in ihre Bindungen zurück. Mit unserer Modellformel bei −40 °C:
+      R = 4,7 kΩ · exp(3500 · (1/233,15 − 1/298,15)) ≈ <b>123 kΩ</b>, also mehr als das
+      Zwanzigfache des Werts bei 20 °C. Bei genügend tiefer Temperatur wird ein Halbleiter zum
+      <b>Isolator</b> – das ist der entscheidende Unterschied zum Metall, das umgekehrt immer besser
+      leitet.</p>
+    </details>
+  </div>
+
+  <div class="aufgabe">
+    <p><span class="nr">A5</span> <span class="stern">★</span> Ihr sollt mit einem NTC die
+    Temperatur eines Aquariums überwachen. Beschreibt ein <b>Verfahren</b>: Was müsst ihr tun,
+    bevor ihr die erste Temperatur ablesen könnt? Nennt außerdem eine Schwierigkeit, die euch
+    die Kennlinie aus Phase 4 vorhersagt.</p>
+    <textarea id="t-a5" data-label="A5 – Transfer Aquarium" style="min-height:7rem"></textarea>
+    <div class="zeichenfeld" data-zid="a5" data-titel="Skizze (freiwillig)" data-label="Skizze A5" data-hoehe="300"></div>
+    <details class="gesperrt" data-fuer="t-a5" data-min="80"><summary>Lösung A5</summary>
+      <p><b>Der Schritt, den fast alle überspringen: kalibrieren.</b> Man muss zuerst die
+      Kennlinie R(ϑ) des eigenen NTC aufnehmen – NTC in ein Wasserbad mit Thermometer, Temperatur
+      in Schritten einstellen, R messen, Wertepaare in eine Tabelle. <b>Erst danach</b> kann man aus
+      einem gemessenen Widerstand auf eine Temperatur zurückschließen.</p>
+      <p><b>Verfahren:</b> (1) kalibrieren wie oben; (2) NTC wasserdicht ins Aquarium; (3) Widerstand
+      messen; (4) über die Kalibrierkurve die Temperatur ablesen bzw. interpolieren.</p>
+      <p><b>Vorhergesagte Schwierigkeit</b> (mindestens eine davon):</p>
+      <ul>
+        <li><b>Die Kurve ist nicht linear.</b> Zwischen zwei Tabellenwerten darf man nicht einfach
+        geradlinig interpolieren, ohne einen Fehler zu machen.</li>
+        <li><b>Die Empfindlichkeit ist ungleich verteilt.</b> Im interessanten Aquarienbereich um
+        25 °C ändert sich R stark (gut ablesbar); bei 90 °C ändert sich kaum noch etwas.</li>
+        <li><b>Eigenerwärmung:</b> Fließt zum Messen zu viel Strom durch den NTC, heizt er sich
+        selbst auf und zeigt zu warm an. Der Messstrom muss klein bleiben.</li>
+      </ul>
+      <p><b>Bewertung:</b> Wer nur „NTC reinhängen und Widerstand messen" schreibt, hat das
+      Kalibrieren übersehen – das ist der eigentliche Prüfstein dieser Aufgabe.</p>
+    </details>
+  </div>
+
+  <div class="lehrer"><h4>Differenzierung &amp; Bewertung</h4>
+  <p><b>Minimum für alle:</b> A1 und A2 vollständig, A3 wenigstens mit dem Widerstandswert 131 Ω
+  und dem Satz „die Rechnung setzt R als konstant voraus". A3 ist die Aufgabe, an der das
+  Stundenziel gemessen wird.</p>
+  <p><b>A4/A5</b> nur für Schnelle; A5 ist die Transferaufgabe, deren Prüfstein das <b>Kalibrieren</b>
+  ist – ein Schritt, den Anfänger fast immer überspringen.</p>
+  <p><b>Bewertungsvorschlag Exit-Ticket:</b> „Ziel erreicht" heißt, dass in Frage 1 das Wort
+  <i>Temperatur</i> (nicht „Spannung") als Ursache auftaucht und in Frage 2 die Gegenrichtung mit
+  <i>mehr Ladungsträger</i> begründet wird. Fehlt in Frage 1 die Temperatur, ist die Fehlvorstellung
+  „R hängt von U ab" noch aktiv.</p></div>
+</section>
+
+<!-- ================= PHASE 8: QUIZ ================= -->
+<section class="phase" data-titel="Quiz" data-min="7">
+  <h2>8 · Quiz: sitzt es?</h2>
+  <p class="zeitnote">7 Minuten · 8 Fragen, sofortige Rückmeldung</p>
+  <div id="quiz"></div>
+  <div class="karte blau" id="quiz-ergebnis" style="display:none">
+    <h4>Ergebnis</h4>
+    <p><span class="punkte" id="quiz-punkte">0 / 8</span> <span id="quiz-text"></span></p>
+  </div>
+  <div class="lehrer"><h4>Diagnose</h4>
+  <p><b>Die tragenden Fragen sind 3, 5 und 6.</b> Frage 3 prüft, ob R = U/I fälschlich für
+  „ungültig" gehalten wird. Frage 5 und 6 prüfen die Gegenläufigkeit – wer sie nur auswendig
+  gelernt hat, scheitert an Frage 6, weil dort nach der <i>Begründung</i> gefragt wird.</p>
+  <p>Fragen 7 und 8 sind Transfer auf nicht behandelte Fälle (Heizdraht, PTC). Wer die schafft,
+  hat das Prinzip und nicht die Beispiele gelernt.</p>
+  <p><b>In der Auswertungsdatei</b> sehen Sie, welche Frage die Klasse am häufigsten falsch hatte –
+  das ist der Einstieg der nächsten Stunde.</p></div>
+</section>
+
+<!-- ================= PHASE 9: EXIT-TICKET & ABGABE ================= -->
+<section class="phase" data-titel="Abschluss" data-min="5">
+  <h2>9 · Exit-Ticket &amp; Abgabe</h2>
+  <p class="zeitnote">5 Minuten</p>
+
+  <div class="karte merk">
+    <h4>Zwei Sätze, dann ist Schluss</h4>
+    <p><b>1.</b> Warum <b>steigt</b> der Widerstand eines Glühlämpchens, wenn man die Spannung erhöht?</p>
+    <textarea id="t-exit1" data-label="Exit-Ticket 1" placeholder="Weil …"></textarea>
+    <p style="margin-top:.8rem"><b>2.</b> Warum <b>sinkt</b> der Widerstand eines NTC beim Erwärmen –
+    also genau umgekehrt, obwohl in beiden Fällen die Gitteratome stärker schwingen?</p>
+    <textarea id="t-exit2" data-label="Exit-Ticket 2" placeholder="Weil …"></textarea>
+  </div>
+
+  <div class="karte">
+    <h4>Und was war unklar?</h4>
+    <textarea id="t-unklar" data-label="Offene Frage" placeholder="Eine Frage, die offen geblieben ist (darf leer bleiben)"></textarea>
+  </div>
+
+  <div class="karte blau">
+    <h4>Abgabe</h4>
+    <div class="zwei">
+      <div><label class="reg">Namen (beide, wenn zu zweit gearbeitet):</label>
+        <input id="i-name" style="width:100%;font:inherit;padding:.5rem;border:1px solid var(--linie);border-radius:8px;background:#fffde7" placeholder="Vorname Nachname, Vorname Nachname"></div>
+      <div><label class="reg">Klasse:</label>
+        <input id="i-klasse" style="width:100%;font:inherit;padding:.5rem;border:1px solid var(--linie);border-radius:8px;background:#fffde7" placeholder="z. B. 10b"></div>
+    </div>
+
+    <p style="margin:.9rem 0 .2rem"><b>Weg 1 – der schnelle: Ergebnis-Code</b></p>
+    <p style="font-size:.9rem;color:#4a5560;margin-top:0">Ein kurzer Textblock mit euren Antworten,
+    Zahlen und dem Quizergebnis. Er passt in jede Mail und in jeden Chat – kein Anhang nötig.</p>
+    <p><button class="knopf voll" id="k-token">Ergebnis-Code erzeugen</button>
+       <button class="knopf" id="k-token-kopieren">Code kopieren</button>
+       <button class="knopf" id="k-token-mail">Code per Mail</button></p>
+    <textarea id="tokenfeld" readonly placeholder="Hier erscheint euer Ergebnis-Code."></textarea>
+    <p class="videohinweis" id="token-hinweis">Der Code enthält eure Auswahlen, Messwerte und das
+    Exit-Ticket – keine Zeichnungen und keine langen Texte. Für die braucht es Weg 2.</p>
+
+    <p style="margin:1.2rem 0 .2rem"><b>Weg 2 – die vollständige Fassung</b></p>
+    <ol style="margin-top:.2rem">
+      <li><b>Protokoll erzeugen:</b> <button class="knopf voll" id="k-protokoll">Protokoll speichern</button><br>
+        <span style="font-size:.88rem;color:#4a5560">Eine Datei mit allen Antworten, Zeichnungen und Zeitstempeln. Landet in „Downloads" bzw. in der Dateien-App.</span></li>
+      <li><b>Verschicken:</b> <button class="knopf voll" id="k-teilen">Senden / Teilen</button><br>
+        <span style="font-size:.88rem;color:#4a5560">Öffnet den Teilen-Dialog → <b>Mail</b> wählen → die Datei ist als Anhang dabei. Empfänger:
+        <b id="mailadresse">physik@beispielschule.de</b> <button class="knopf klein" id="k-adresse">Adresse kopieren</button></span></li>
+      <li><b>Kontrollieren:</b> Steht euer Name in der Mail? Ist der Anhang dabei? Dann senden.</li>
+    </ol>
+
+    <p style="margin-top:.7rem">
+      <button class="knopf" id="k-json">Rohdaten als JSON</button>
+      <button class="knopf" id="k-mail">Nur Text per Mail (ohne Zeichnungen)</button>
+      <button class="knopf" id="k-kopieren">Text kopieren</button>
+    </p>
+    <p class="videohinweis" id="mail-hinweis">Wenn „Senden / Teilen" nicht funktioniert: Protokoll
+    speichern, dann selbst eine Mail an <b>physik@beispielschule.de</b> schreiben und die Datei anhängen.</p>
+  </div>
+
+  <p>
+    <button class="knopf" id="k-zusammenfassung">Ergebnisse am Bildschirm ansehen</button>
+    <button class="knopf" id="k-drucken">Drucken / als PDF speichern</button>
+  </p>
+  <div id="ausgabe"></div>
+
+  <div class="lehrer"><h4>Abschluss</h4>
+  <p><b>Empfohlener Weg im Unterricht:</b> Weg 1 für alle – die Codes in eine Sammelmail, einen
+  Chat oder ein geteiltes Dokument. Sie fügen den gesamten Textwust dann in die Datei
+  <b>kennlinien-auswertung.html</b> ein und haben in 30 Sekunden die Klassenübersicht. Weg 2 nur,
+  wenn Sie die Zeichnungen zu A1 sehen wollen.</p>
+  <p><b>Hausaufgabe:</b> A4 und A5 für alle, die sie nicht geschafft haben. <b>Anschluss:</b> NTC als
+  Sensor im Spannungsteiler.</p></div>
+</section>
+
+<!-- ================= LEHRERBLATT ================= -->
+<section class="phase" data-titel="Lehrerblatt" data-min="0">
+  <h2>Lehrerblatt – alles auf einen Blick</h2>
+  <p class="zeitnote">Diese Phase überspringen die Schüler; sie ist für Sie.</p>
+
+  <div class="karte blau"><h4>Was Sie tun müssen</h4><ol>
+    <li>Die Datei <b>kennlinien-stunde.html</b> an die Klasse verteilen (Mail, AirDrop, Lernplattform).
+    Sie läuft offline, ohne Login, ohne Server.</li>
+    <li>Vor dem ersten Einsatz <b>die Mailadresse ändern</b>: In der Datei steht an drei Stellen
+    <code>physik@beispielschule.de</code> – einmal suchen und ersetzen genügt.</li>
+    <li>Am Ende die Ergebnis-Codes einsammeln und in <b>kennlinien-auswertung.html</b> einfügen.</li>
+  </ol></div>
+
+  <h3>Zeitraster</h3>
+  <table>
+    <tr><th>Phase</th><th>Min</th><th>Inhalt</th><th>ersetzt</th></tr>
+    <tr><td>0 Start</td><td>2</td><td>Frage, Lernziele, Spielregeln</td><td>–</td></tr>
+    <tr><td>1 Einstieg</td><td>6</td><td>Prognose bei 2 V vs. 12 V</td><td>Demo-Messung</td></tr>
+    <tr><td>2 Messplatz</td><td>12</td><td>Kennlinien Draht/Lämpchen</td><td>Schülerversuch Kennlinie</td></tr>
+    <tr><td>3 Beleg</td><td>7</td><td>Einschaltstrom</td><td>Oszilloskop-Demo</td></tr>
+    <tr><td>4 Messreihe</td><td>15</td><td>NTC im Wasserbad, Diagramm</td><td>Wasserbad-Versuch</td></tr>
+    <tr><td>5 Gegenläufig</td><td>10</td><td>zwei Wirkungen</td><td>Lehrervortrag</td></tr>
+    <tr><td>6 Merksatz</td><td>7</td><td>Sicherung, Vertiefung ★</td><td>Tafelanschrieb</td></tr>
+    <tr><td>7 Aufgaben</td><td>18</td><td>A1–A5 gestuft</td><td>Buchaufgaben</td></tr>
+    <tr><td>8 Quiz</td><td>7</td><td>8 Fragen</td><td>mündliche Abfrage</td></tr>
+    <tr><td>9 Abschluss</td><td>5</td><td>Exit-Ticket, Abgabe</td><td>–</td></tr>
+    <tr><td><b>Summe</b></td><td><b>89</b></td><td colspan="2">plus Puffer in einer 90-Minuten-Doppelstunde</td></tr>
+  </table>
+
+  <h3>Wenn die Zeit knapp wird</h3>
+  <ul>
+    <li><b>45-Minuten-Fassung:</b> Phasen 0, 1, 2, 6, 8, 9. Die Messreihe (4) und die
+    Gegenläufigkeit (5) entfallen; der Merksatz trägt dann nur die ersten beiden Fälle.</li>
+    <li>Erste Streichung bei Zeitnot in der Doppelstunde: <b>Phase 3</b> (Einschaltstrom) – schön,
+    aber nicht tragend. Danach A4/A5 als Hausaufgabe.</li>
+    <li><b>Nicht streichen:</b> Phase 5. Ohne sie bleibt die Gegenläufigkeit Auswendiglernstoff.</li>
+  </ul>
+
+  <h3>Womit man rechnen muss</h3>
+  <ul>
+    <li><b>„Der Widerstand hängt von der Spannung ab."</b> Häufigste Fehlvorstellung. Gegenmittel:
+    Die Spannung festhalten und die Wendel gedanklich abkühlen lassen – R ändert sich, U nicht.</li>
+    <li><b>„Bei krummer Kennlinie gilt R = U/I nicht mehr."</b> Doch, sie gilt immer – nur ist der
+    Wert nicht auf andere Betriebspunkte übertragbar. Frage 3 im Quiz prüft genau das.</li>
+    <li><b>„R ist umgekehrt proportional zur Temperatur."</b> Kommt in Phase 4 fast sicher.
+    Gegenprobe: ϑ · R für die erste und letzte Spalte ausrechnen (114,8 gegen 44).</li>
+    <li><b>„Konstantan ist kein Metall."</b> Nebenwirkung vieler Schulbuchformulierungen – siehe
+    Vertiefungskasten in Phase 6.</li>
+    <li><b>„Warum liegt die Lämpchen-Kurve ganz links über der Geraden?"</b> Kommt in jeder
+    aufmerksamen Klasse, weil man es im Diagramm sieht: Unterhalb von rund 1,9 V schneiden sich
+    die beiden Kennlinien. Die Antwort ist richtig und schön – die <i>kalte</i> Wendel hat nur
+    12 Ω und ist damit <b>niederohmiger</b> als der 60-Ω-Draht; erst das Aufheizen macht sie
+    hochohmig. Ehrlich dazusagen: Genau in diesem Bereich ist unser Modell nur qualitativ
+    richtig, weil dort real die Wärmeleitung über die Zuleitungen überwiegt und nicht die
+    Strahlung. Der Schnittpunkt existiert, seine genaue Lage ist Modellartefakt.</li>
+  </ul>
+
+  <h3>Technik und Grenzen – ehrlich</h3>
+  <ul>
+    <li><b>Geprüft:</b> Das physikalische Modell ist numerisch nachgerechnet (Monotonie über den
+    ganzen Bereich, Warm/Kalt-Verhältnis 10,9, Wendeltemperatur 2499 K unter dem Schmelzpunkt,
+    NTC-Faktor 12,9 über 80 K). Die Datei wurde headless im Browser getestet: Phasenrouting,
+    Lösungssperren vor und nach dem Ausfüllen, Zeichenfelder, Protokoll, Token-Erzeugung.</li>
+    <li><b>Nicht geprüft:</b> Verhalten auf echten Schul-iPads (Teilen-Dialog, Dateien-App,
+    Mail-App), Darstellung auf sehr kleinen Displays, das Verhalten in verwalteten Browsern mit
+    gesperrtem <code>localStorage</code>. Der Zwischenspeicher ist in try/catch gekapselt – die
+    Seite funktioniert auch ohne ihn, verliert dann aber die Wiederaufnahme.</li>
+    <li><b>Modellgrenzen:</b> Die Lämpchenkennlinie ist unter etwa 1,5 V nur qualitativ richtig,
+    weil dort real die Wärmeleitung über die Zuleitungen überwiegt und nicht die Strahlung. Die
+    Anstiegszeit von 0,1 s in Phase 3 ist ein Literaturwert, kein Modellergebnis.</li>
+    <li><b>Zum Protokoll:</b> Es ist clientseitig und damit manipulations<i>erschwerend</i>, nicht
+    manipulationssicher. Wer will, kann die Datei bearbeiten. Als Diagnoseinstrument taugt es,
+    als Prüfungsleistung nicht.</li>
+    <li><b>Datenschutz:</b> Die Datei sendet nichts. Es gibt keinen Server, keine Analyse, kein
+    Tracking. Alles bleibt auf dem Gerät, bis die Schüler selbst etwas verschicken – Sie sind
+    Verantwortlicher, es entsteht keine Auftragsverarbeitung.</li>
+  </ul>
+</section>
+
+</main>
+
+<div class="nav">
+  <button class="knopf" id="zurueck">‹ Zurück</button>
+  <div class="mitte" id="navinfo"></div>
+  <button class="knopf voll" id="weiter">Weiter ›</button>
+</div>

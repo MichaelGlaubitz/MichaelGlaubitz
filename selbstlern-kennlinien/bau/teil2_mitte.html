@@ -1,0 +1,241 @@
+
+<!-- ================= PHASE 2: KERN – VIRTUELLER MESSPLATZ ================= -->
+<section class="phase" data-titel="Messplatz" data-min="12">
+  <h2>2 · Der Messplatz – dreht selbst auf</h2>
+  <p class="zeitnote">12 Minuten · virtueller Messplatz, Partnerarbeit</p>
+
+  <div class="wahlbau" id="bauteilwahl">
+    <button data-bt="draht" class="an">Konstantandraht</button>
+    <button data-bt="lampe">Glühlämpchen</button>
+    <button data-bt="beide">beide vergleichen</button>
+  </div>
+
+  <canvas id="c-modell" width="900" height="380"></canvas>
+
+  <label class="reg">Spannung U: <span id="l-par">2,0</span> V</label>
+  <input type="range" id="r-par" min="0" max="120" value="20" step="1">
+  <div class="werte">
+    <div class="tag">U = <b id="a-u">2,00 V</b></div>
+    <div class="tag">I = <b id="a-i">33,3 mA</b></div>
+    <div class="tag">R = U/I = <b id="a-r">60,0 Ω</b></div>
+    <div class="tag" id="tag-temp">Wendeltemperatur: <b id="a-t">–</b></div>
+  </div>
+  <p class="videohinweis">* Modellwerte einer Simulation, keine echten Messwerte. Der Draht ist als
+  idealer Konstantandraht gerechnet, das Lämpchen über die Strahlungsbilanz der Wendel.</p>
+
+  <div class="karte"><h4>Aufträge</h4>
+  <ol>
+    <li>Stellt <b>2,0 V</b> ein und lest bei beiden Bauteilen R ab. Stellt dann <b>12,0 V</b> ein und
+    lest wieder ab. <b>Schreibt alle vier Werte auf.</b></li>
+    <li>Schaltet auf „beide vergleichen". Bei welcher Spannung liegen die beiden Kennlinien
+    aufeinander, wo laufen sie auseinander? Was heißt das für eine <i>einzelne</i> Messung?</li>
+    <li><b>Die entscheidende Frage:</b> In beiden Bauteilen leitet Metall den Strom. Trotzdem bleibt
+    R beim Draht gleich und steigt beim Lämpchen auf mehr als das Doppelte. Was ist beim
+    Lämpchen anders? (Tipp: schaut auf die Wendeltemperatur.)</li>
+  </ol></div>
+
+  <label class="reg">Notiz zu Auftrag 1 – die vier Widerstandswerte:</label>
+  <textarea id="t-k1" data-label="Messplatz – Auftrag 1 (vier R-Werte)" placeholder="Draht bei 2 V: … Ω, bei 12 V: … Ω — Lämpchen bei 2 V: … Ω, bei 12 V: … Ω"></textarea>
+  <label class="reg">Notiz zu Auftrag 2 und 3:</label>
+  <textarea id="t-k2" data-label="Messplatz – Auftrag 2 und 3"></textarea>
+
+  <details class="gesperrt" data-fuer="t-k1,t-k2" data-min="30">
+    <summary>Kontrolle – erst nach eigenen Notizen öffnen</summary>
+    <p><b>Auftrag 1.</b> Draht: 60,0 Ω bei 2 V und 60,0 Ω bei 12 V – unverändert.
+    Lämpchen: 62,5 Ω bei 2 V und 131,1 Ω bei 12 V – mehr als das Doppelte.</p>
+    <p><b>Auftrag 2.</b> Unterhalb von etwa 2 V liegen beide Kennlinien fast aufeinander; darüber
+    biegt die Lämpchen-Kennlinie nach unten ab, weil der Strom immer weniger stark zunimmt.
+    Folgerung: <b>Eine einzelne Messung sagt nichts darüber, wie sich das Bauteil bei anderen
+    Spannungen verhält.</b> Man braucht die ganze Kennlinie.</p>
+    <p><b>Auftrag 3.</b> Anders ist die <b>Temperatur</b>. Der dünne Wolframdraht der Wendel wird vom
+    Strom auf rund 2500 K aufgeheizt – deshalb leuchtet er ja. Der dicke Konstantandraht bleibt
+    dabei praktisch handwarm. Nicht die Spannung ändert den Widerstand, sondern die Wärme, die
+    der Strom erzeugt.</p>
+  </details>
+
+  <div class="lehrer"><h4>Zum Modell</h4>
+  <p><b>Annahmen:</b> Konstantandraht ideal temperaturunabhängig (60,0 Ω). Lämpchen als
+  Wolframwendel mit R(T) = 12 Ω · (1 + 4,5·10⁻³ · (T − 293 K)), Temperatur aus der
+  Strahlungsbilanz U²/R = ε σ A (T⁴ − T₀⁴) mit ε = 0,35 und A = 1,42 mm², kalibriert auf
+  12 V → 2499 K, 91,5 mA, 1,10 W. Warm/Kalt-Verhältnis 10,9 (Lehrbuchwert rund 10).</p>
+  <p><b>Was das Modell NICHT leistet:</b> keine Wärmeleitung über die Zuleitungen, keine
+  Einschaltdynamik (die kommt als Standbildfolge in Phase 3), kein Alterungseffekt. Unter etwa
+  1,5 V wird die Strahlungsbilanz unrealistisch, weil dort real die Wärmeleitung überwiegt –
+  die Kennlinie stimmt dort qualitativ, nicht quantitativ.</p>
+  <p><b>Fehlvorstellung, die hier sichtbar wird:</b> „R hängt von U ab". Gegenmittel beim
+  Herumgehen: <i>„Halte 12 V und warte gedanklich, bis die Wendel abkühlt – was passiert mit R?
+  Die Spannung ändert sich dabei nicht."</i></p></div>
+</section>
+
+<!-- ================= PHASE 3: BELEG – EINSCHALTSTROM ================= -->
+<section class="phase" data-titel="Beleg" data-min="7">
+  <h2>3 · Der Versuch, den man nicht glauben will</h2>
+  <p class="zeitnote">7 Minuten · Standbildfolge statt Oszilloskop</p>
+
+  <p>Wenn der Widerstand des Lämpchens von der Temperatur abhängt, dann muss im <b>ersten
+  Augenblick</b> nach dem Einschalten etwas Merkwürdiges passieren: Die Wendel ist dann noch kalt.</p>
+
+  <div class="bild">
+    <svg viewBox="0 0 520 210" role="img" aria-label="Stromverlauf beim Einschalten in vier Standbildern">
+      <rect x="0" y="0" width="520" height="210" fill="#fff"/>
+      <line x1="45" y1="150" x2="500" y2="150" stroke="#14202a" stroke-width="1.6"/>
+      <line x1="45" y1="150" x2="45" y2="22" stroke="#1565c0" stroke-width="1.6"/>
+      <text x="272" y="176" font-size="12" text-anchor="middle" fill="#14202a">Zeit nach dem Einschalten</text>
+      <text x="16" y="90" font-size="12" fill="#1565c0" transform="rotate(-90 16 90)" text-anchor="middle">Strom I</text>
+      <line x1="42" y1="40" x2="48" y2="40" stroke="#1565c0"/><text x="38" y="44" font-size="10" text-anchor="end" fill="#1565c0">1000 mA</text>
+      <line x1="42" y1="128" x2="48" y2="128" stroke="#1565c0"/><text x="38" y="132" font-size="10" text-anchor="end" fill="#1565c0">92 mA</text>
+      <path d="M45 150 L58 40 C 90 40, 110 118, 150 126 C 220 133, 330 128, 500 128"
+            fill="none" stroke="#c62828" stroke-width="2.6"/>
+      <line x1="58" y1="40" x2="58" y2="150" stroke="#c62828" stroke-width=".7" stroke-dasharray="3 3"/>
+      <text x="66" y="34" font-size="11.5" fill="#c62828" font-weight="bold">kalt: R = 12 Ω → rund 1000 mA</text>
+      <text x="300" y="120" font-size="11.5" fill="#0b5aa0" font-weight="bold">heiß: R = 131 Ω → 92 mA</text>
+      <text x="150" y="196" font-size="11" text-anchor="middle" fill="#7a8794">rund 0,1 s</text>
+      <line x1="58" y1="160" x2="150" y2="160" stroke="#7a8794" stroke-width=".8"/>
+      <line x1="58" y1="157" x2="58" y2="163" stroke="#7a8794"/><line x1="150" y1="157" x2="150" y2="163" stroke="#7a8794"/>
+    </svg>
+    <p class="bildtext">Gerechneter Verlauf für unser Lämpchen an 12 V. Im ersten Moment ist die
+    Wendel kalt (12 Ω), erst nach etwa einer Zehntelsekunde ist sie auf Betriebstemperatur.</p>
+  </div>
+
+  <div class="karte blau"><h4>Rechnet nach</h4>
+  <p>Kalte Wendel: R = 12 Ω. Betriebswarme Wendel: R = 131 Ω. Die Spannung ist beide Male 12 V.</p></div>
+
+  <label class="reg">Wie groß ist der Strom im ersten Augenblick, und wie oft so groß ist er
+  verglichen mit dem Betriebsstrom von 92 mA?</label>
+  <textarea id="t-einschalt" data-label="Einschaltstrom – Rechnung"></textarea>
+
+  <details class="gesperrt" data-fuer="t-einschalt" data-min="30">
+    <summary>Kontrolle</summary>
+    <p>I = U / R = 12 V / 12 Ω = <b>1,0 A = 1000 mA</b>. Das ist rund <b>11-mal</b> so viel wie die
+    92 mA im Betrieb – genau das Warm/Kalt-Verhältnis des Widerstands.</p>
+    <p><b>Und darum</b> gehen Glühlampen fast immer <i>beim Einschalten</i> kaputt und fast nie
+    mitten im Betrieb: Der kurze Stromstoß belastet die dünnste Stelle der Wendel am stärksten.
+    Wer je eine Lampe hat durchbrennen sehen, hat dabei den Schalter betätigt.</p>
+  </details>
+
+  <div class="lehrer"><h4>Zur Standbildfolge</h4>
+  <p>Das Bild ist ein <b>gerechneter</b> Verlauf, kein Oszillogramm: Anfangs- und Endwert stammen
+  aus dem Modell (12 Ω kalt, 131 Ω heiß), die Anstiegszeit von rund 0,1 s ist ein
+  Literaturwert für kleine Lämpchen und im Modell nicht hergeleitet. Das ehrlich sagen, wenn
+  jemand nachfragt.</p>
+  <p><b>Der Aha-Moment</b> ist nicht die Zahl, sondern die Alltagsbeobachtung: Lampen sterben beim
+  Einschalten. Wer das schon erlebt hat, hat jetzt die Erklärung.</p></div>
+</section>
+
+<!-- ================= PHASE 4: MESSREIHE – NTC ================= -->
+<section class="phase" data-titel="Messreihe" data-min="15">
+  <h2>4 · Das dritte Bauteil: der NTC im Wasserbad</h2>
+  <p class="zeitnote">15 Minuten · Messreihe aufnehmen, eintragen, Diagramm</p>
+
+  <p>Ein <b>NTC</b> („negative temperature coefficient") ist ein Halbleiter-Bauteil. Er steckt in
+  jedem digitalen Fieberthermometer. Hier hängt er im Wasserbad – ihr stellt die Temperatur ein
+  und lest seinen Widerstand ab. <b>Der Strom durch ihn ist so klein, dass er sich nicht selbst
+  erwärmt</b>; die Temperatur kommt allein von außen.</p>
+
+  <canvas id="c-bad" width="900" height="200"></canvas>
+  <label class="reg">Temperatur des Wasserbads ϑ: <span id="l-theta">20</span> °C</label>
+  <input type="range" id="r-theta" min="20" max="100" value="20" step="1">
+  <div class="werte">
+    <div class="tag">ϑ = <b id="a-theta">20 °C</b></div>
+    <div class="tag">R = <b id="a-rntc">5,74 kΩ</b></div>
+  </div>
+  <p class="videohinweis">* Modellwerte: R(T) = 4,7 kΩ · exp(3500 K · (1/T − 1/298 K)), typische
+  Kennwerte eines 4,7-kΩ-NTC.</p>
+
+  <div class="karte"><h4>Auftrag</h4>
+  <p>Stellt nacheinander <b>20, 40, 60, 80 und 100 °C</b> ein und tragt die abgelesenen Widerstände
+  in <b>kΩ</b> ein (zwei Nachkommastellen). Dann auf „prüfen" tippen.</p></div>
+
+  <table class="messtabelle" id="tab-mess" data-label="Messreihe NTC">
+    <tr><th>ϑ in °C</th><td>20</td><td>40</td><td>60</td><td>80</td><td>100</td></tr>
+    <tr><th>R in kΩ</th>
+      <td><input inputmode="decimal" data-soll="5.74" data-tol="0.30"></td>
+      <td><input inputmode="decimal" data-soll="2.68" data-tol="0.15"></td>
+      <td><input inputmode="decimal" data-soll="1.37" data-tol="0.09"></td>
+      <td><input inputmode="decimal" data-soll="0.76" data-tol="0.06"></td>
+      <td><input inputmode="decimal" data-soll="0.44" data-tol="0.05"></td>
+    </tr>
+  </table>
+  <button class="knopf voll" id="k-pruefe-mess">Messreihe prüfen &amp; Diagramm zeichnen</button>
+  <div class="rueck" id="rueck-mess"></div>
+  <canvas id="c-diagramm" width="900" height="400"></canvas>
+
+  <label class="reg">Auswertung – beschreibt den Verlauf. Ist R proportional zu ϑ? Prüft das mit
+  einer Rechnung, nicht mit dem Auge.</label>
+  <textarea id="t-auswertung" data-label="Auswertung der Messreihe"></textarea>
+
+  <details class="gesperrt" data-fuer="t-auswertung" data-min="40">
+    <summary>Kontrolle</summary>
+    <p><b>Der Widerstand fällt</b>, und zwar von 5,74 kΩ auf 0,44 kΩ – auf etwa <b>ein Dreizehntel</b>,
+    während die Temperatur nur auf das Fünffache in °C steigt.</p>
+    <p><b>Proportional ist das nicht</b>, auch nicht umgekehrt proportional. Gegenprobe mit dem
+    Produkt: 20 · 5,74 = 114,8 aber 100 · 0,44 = 44 – bei umgekehrter Proportionalität müsste
+    dasselbe herauskommen. Der Verlauf ist <b>exponentiell</b>: Je 20 °C mehr etwa halbiert sich
+    der Widerstand (5,74 → 2,68 → 1,37 → 0,76 → 0,44; die Faktoren sind 0,47 / 0,51 / 0,55 / 0,58).</p>
+    <p><b>Wichtig für später:</b> Genau deshalb muss man einen NTC <b>kalibrieren</b>, bevor man mit
+    ihm Temperaturen messen kann. Aus „halb so viel Widerstand" folgt eben nicht „doppelt so warm".</p>
+  </details>
+
+  <div class="lehrer"><h4>Datenherkunft &amp; Lernmoment</h4>
+  <p><b>Sollwerte</b> aus R(T) = 4,7 kΩ · exp(3500 K · (1/T − 1/298,15 K)): 5,74 / 2,68 / 1,37 /
+  0,76 / 0,44 kΩ. Toleranz rund 5 % – das deckt Ablesen und Runden ab, nicht Raten.</p>
+  <p><b>Der eigentliche Lernmoment</b> ist nicht das Fallen, sondern das <b>Nicht-Proportional-Sein</b>.
+  Erfahrungsgemäß schreiben viele „R ist umgekehrt proportional zu ϑ", weil es fällt. Die
+  Gegenprobe mit dem Produkt ϑ·R ist die Stelle, an der das kippt – darauf beim Herumgehen
+  ausdrücklich zeigen: <i>„Rechne mal ϑ mal R für die erste und die letzte Spalte."</i></p>
+  <p>Das Diagramm wird nach dem Prüfen automatisch gezeichnet – die Modellkurve grau, die eigenen
+  Punkte blau. Wer daneben liegt, sieht es sofort.</p></div>
+</section>
+
+<!-- ================= PHASE 5: GEGENLÄUFIGKEIT ================= -->
+<section class="phase" data-titel="Gegenläufig" data-min="10">
+  <h2>5 · Dasselbe passiert – und es geht entgegengesetzt aus</h2>
+  <p class="zeitnote">10 Minuten · die Aufgabe, an der sich Verstehen von Auswendiglernen trennt</p>
+
+  <div class="karte blau"><h4>Der Befund</h4>
+  <table>
+    <tr><th></th><th>Metall (Glühwendel)</th><th>Halbleiter (NTC)</th></tr>
+    <tr><td><b>wird erwärmt</b></td><td>von 20 °C auf rund 2500 K</td><td>von 20 °C auf 100 °C</td></tr>
+    <tr><td><b>Widerstand</b></td><td>wird <b>10,9-mal so groß</b></td><td>wird <b>0,08-mal so groß</b></td></tr>
+    <tr><td><b>Richtung</b></td><td style="color:#c62828"><b>steigt</b></td><td style="color:#2e7d32"><b>fällt</b></td></tr>
+  </table></div>
+
+  <p>In beiden Fällen passiert beim Erwärmen <b>dasselbe</b>: Die Atomrümpfe im Kristallgitter
+  schwingen stärker. Es sind aber <b>zwei</b> Wirkungen im Spiel:</p>
+
+  <div class="zwei">
+    <div class="karte"><h4>Wirkung 1 – Behinderung</h4>
+    <p>Stärker schwingende Gitteratome bringen die Elektronen häufiger vom Weg ab. Das
+    <b>erhöht</b> den Widerstand. Diese Wirkung gibt es in <b>jedem</b> Festkörper.</p></div>
+    <div class="karte"><h4>Wirkung 2 – Nachschub</h4>
+    <p>Wärme kann Elektronen aus ihren Bindungen lösen, sodass <b>mehr</b> frei bewegliche
+    Ladungsträger da sind. Das <b>senkt</b> den Widerstand.</p></div>
+  </div>
+
+  <label class="reg">Warum gewinnt beim Metall die eine und beim Halbleiter die andere Wirkung?
+  (Tipp: Wie viele freie Elektronen hat ein Metall schon <i>vor</i> dem Erwärmen?)</label>
+  <textarea id="t-gegen" data-label="Gegenläufigkeit – welche Wirkung gewinnt" style="min-height:6rem"></textarea>
+
+  <details class="gesperrt" data-fuer="t-gegen" data-min="60">
+    <summary>Kontrolle</summary>
+    <p><b>Im Metall</b> ist praktisch jedes Atom bereits mit einem freien Elektron am Start – das
+    „Elektronengas" ist schon vollständig da. Wirkung 2 kann kaum noch etwas hinzufügen; es gibt
+    keinen nennenswerten Nachschub. Übrig bleibt Wirkung 1: <b>Der Widerstand steigt.</b></p>
+    <p><b>Im Halbleiter</b> sind bei Zimmertemperatur fast alle Elektronen fest gebunden; es gibt
+    sehr wenige freie Ladungsträger. Schon geringe Wärme löst viele zusätzliche heraus – die Zahl
+    der Ladungsträger steigt <b>exponentiell</b>. Wirkung 2 überholt Wirkung 1 mit Abstand:
+    <b>Der Widerstand fällt.</b></p>
+    <p><b>Merkregel:</b> Wer schon alles hat, kann nur verlieren – wer fast nichts hat, gewinnt
+    durch Wärme viel dazu.</p>
+  </details>
+
+  <div class="lehrer"><h4>Die Kernstelle der Stunde</h4>
+  <p>Hier trennt sich Verstehen von Auswendiglernen. Wer nur „Metall steigt, Halbleiter fällt"
+  behält, kann Frage 5 und 6 im Quiz nicht lösen. <b>Nicht vorsagen</b> – die Tabelle und die
+  zwei Kästen enthalten alles, was man braucht.</p>
+  <p><b>Bewusst weggelassen:</b> Bändermodell, Bandlücke, Dotierung. Das kommt später; hier reicht
+  „gebundene und freie Elektronen". Wer danach fragt, bekommt den Vertiefungskasten in Phase 6.</p>
+  <p><b>Rückfrage beim Herumgehen:</b> <i>„Wenn du einen Halbleiter immer weiter abkühlst – was
+  passiert dann mit dem Widerstand, und warum hört das irgendwann auf, praktisch zu sein?"</i>
+  (Er wird zum Isolator.)</p></div>
+</section>

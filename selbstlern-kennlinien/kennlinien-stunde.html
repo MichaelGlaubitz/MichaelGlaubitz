@@ -1,0 +1,2127 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kennlinien – Konstantandraht, Glühlämpchen, NTC</title>
+<style>
+
+:root{
+  --blau:#0b5aa0; --blau-hell:#e8f1f9; --blau-mittel:#8fbde0;
+  --rot:#c62828; --gruen:#2e7d32; --orange:#ef6c00;
+  --grau:#f4f6f8; --linie:#d3dae0; --text:#1a2229;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color:var(--text); background:#fff; line-height:1.55; font-size:17px;
+}
+header{
+  position:sticky; top:0; z-index:50; background:#fff;
+  border-bottom:2px solid var(--blau); padding:.5rem .9rem;
+}
+.kopf{display:flex; align-items:center; gap:.8rem; flex-wrap:wrap}
+.kopf h1{font-size:1.05rem; margin:0; color:var(--blau); flex:1 1 auto}
+.kopf h1 span{color:#607080; font-weight:400}
+.knopf{
+  font:inherit; font-size:.9rem; padding:.35rem .8rem; border-radius:999px;
+  border:1.5px solid var(--blau); background:#fff; color:var(--blau); cursor:pointer;
+}
+.knopf:hover{background:var(--blau-hell)}
+.knopf.voll{background:var(--blau); color:#fff}
+.knopf.voll:hover{background:#094a85}
+.knopf.klein{font-size:.82rem; padding:.25rem .6rem}
+.uhr{font-variant-numeric:tabular-nums; font-weight:700; font-size:1.1rem; min-width:4.2rem; text-align:center}
+.uhr.knapp{color:var(--rot)}
+.balken{height:5px; background:var(--linie); border-radius:3px; margin-top:.45rem; overflow:hidden}
+.balken>div{height:100%; background:var(--blau); width:0%; transition:width .3s}
+.pillen{display:flex; gap:.3rem; flex-wrap:wrap; margin-top:.45rem}
+.pille{
+  font-size:.74rem; padding:.15rem .5rem; border-radius:999px;
+  background:var(--grau); border:1px solid var(--linie); cursor:pointer; white-space:nowrap;
+}
+.pille.aktiv{background:var(--blau); color:#fff; border-color:var(--blau)}
+.pille.fertig{background:#e6f4ea; border-color:#a8d5b5}
+main{max-width:1000px; margin:0 auto; padding:1.1rem .9rem 6rem}
+section.phase{display:none}
+section.phase.aktiv{display:block}
+h2{font-size:1.5rem; color:var(--blau); margin:.2rem 0 .3rem}
+h3{font-size:1.12rem; margin:1.4rem 0 .4rem}
+.zeitnote{font-size:.85rem; color:#607080; margin:0 0 1rem}
+.karte{background:var(--grau); border:1px solid var(--linie); border-radius:12px; padding:.9rem 1.1rem; margin:1rem 0}
+.karte.blau{background:var(--blau-hell); border-color:var(--blau-mittel)}
+.karte.merk{background:#fff8e1; border-color:#ffd54f}
+.karte.warn{background:#fff3e0; border-color:#ffb74d}
+.karte h4{margin:.1rem 0 .5rem; font-size:1rem; text-transform:uppercase; letter-spacing:.04em; color:var(--blau)}
+.karte.merk h4{color:#8d6e00}
+ol,ul{padding-left:1.3rem}
+li{margin:.3rem 0}
+.zwei{display:grid; grid-template-columns:1fr 1fr; gap:1rem}
+@media (max-width:780px){.zwei{grid-template-columns:1fr}}
+canvas{max-width:100%; border-radius:8px; background:#fff; border:1px solid var(--linie); display:block}
+label.reg{display:block; font-size:.9rem; font-weight:600; margin:.7rem 0 .1rem}
+input[type=range]{width:100%; accent-color:var(--blau)}
+.anzeige{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace; background:#101418; color:#7dff9b;
+  padding:.5rem .8rem; border-radius:8px; font-size:1.25rem; display:inline-block; min-width:9rem; text-align:right;
+  border:3px solid #2b3238;
+}
+.anzeige small{color:#9fb; font-size:.7em}
+.werte{display:flex; gap:.9rem; flex-wrap:wrap; align-items:center; margin:.6rem 0}
+.tag{background:#fff; border:1px solid var(--linie); border-radius:8px; padding:.35rem .7rem; font-size:.9rem}
+.tag b{color:var(--blau)}
+table{border-collapse:collapse; width:100%; margin:.6rem 0; font-size:.95rem}
+th,td{border:1px solid var(--linie); padding:.35rem .5rem; text-align:center}
+th{background:var(--blau-hell)}
+td input{width:100%; border:none; font:inherit; text-align:center; background:#fffde7; padding:.25rem}
+td input:focus{outline:2px solid var(--blau)}
+td.ok{background:#e6f4ea}
+td.ok input{background:#e6f4ea}
+td.fast{background:#fff8e1}
+td.fast input{background:#fff8e1}
+textarea{width:100%; font:inherit; padding:.5rem; border:1px solid var(--linie); border-radius:8px; min-height:4.5rem; background:#fffde7}
+.mc{margin:.5rem 0}
+.mc button{
+  display:block; width:100%; text-align:left; font:inherit; margin:.3rem 0; padding:.5rem .8rem;
+  border:1.5px solid var(--linie); border-radius:9px; background:#fff; cursor:pointer;
+}
+.mc button:hover{border-color:var(--blau)}
+.mc button.richtig{background:#e6f4ea; border-color:var(--gruen)}
+.mc button.falsch{background:#fdecea; border-color:var(--rot)}
+.rueck{font-size:.92rem; margin:.35rem 0 0; padding:.5rem .7rem; border-radius:8px; display:none}
+.rueck.zeig{display:block}
+.rueck.gut{background:#e6f4ea; border-left:4px solid var(--gruen)}
+.rueck.schlecht{background:#fdecea; border-left:4px solid var(--rot)}
+details{border:1px solid var(--linie); border-radius:9px; padding:.5rem .8rem; margin:.6rem 0; background:#fff}
+details[open]{background:#fbfcfd}
+summary{cursor:pointer; font-weight:600; color:var(--blau)}
+.videohinweis{font-size:.85rem; color:#607080; margin:.3rem 0 0}
+.nav{
+  position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid var(--linie);
+  padding:.55rem .9rem; display:flex; gap:.6rem; justify-content:space-between; align-items:center; z-index:60;
+}
+.nav .mitte{font-size:.85rem; color:#607080}
+.aufgabe{border-left:4px solid var(--blau); padding:.1rem 0 .1rem .8rem; margin:1.2rem 0}
+.aufgabe .nr{
+  display:inline-block; background:var(--blau); color:#fff; font-weight:700; font-size:.8rem;
+  padding:.1rem .5rem; border-radius:5px; margin-right:.4rem;
+}
+.stern{color:var(--orange); font-size:.85rem}
+.quizfrage{border:1px solid var(--linie); border-radius:10px; padding:.7rem .9rem; margin:.8rem 0}
+.punkte{font-size:1.3rem; font-weight:700; color:var(--blau)}
+.lehrer{display:none; background:#f3e5f5; border:1px solid #ce93d8; border-radius:10px; padding:.7rem .9rem; margin:.8rem 0; font-size:.93rem}
+body.lehrermodus .lehrer{display:block}
+.lehrer h4{color:#6a1b9a; margin:.1rem 0 .4rem; font-size:.95rem; text-transform:uppercase; letter-spacing:.04em}
+svg.schaltung{background:#fff; border:1px solid var(--linie); border-radius:8px; max-width:100%; height:auto}
+details.gesperrt{background:#f7f7f8; border-style:dashed}
+details.gesperrt>summary{color:#8a949e; cursor:not-allowed}
+details.frei>summary{color:var(--gruen)}
+.schloss{font-size:.85rem; color:#8a949e; font-weight:400}
+.zeichenfeld{border:1px solid var(--linie); border-radius:10px; padding:.5rem; background:#fff; margin:.6rem 0}
+.zeichenfeld canvas{width:100%; height:auto; background:#fff; border:1px dashed #c3ccd4; border-radius:6px; touch-action:none; cursor:crosshair; display:block}
+.zwerkzeug{display:flex; gap:.4rem; flex-wrap:wrap; align-items:center; margin:.1rem 0 .45rem}
+.zwerkzeug .knopf{padding:.28rem .7rem; font-size:.85rem}
+.zwerkzeug .knopf.aktivw{background:var(--blau); color:#fff}
+.zwerkzeug .titel{font-weight:700; font-size:.92rem; margin-right:.3rem}
+.zstatus{font-size:.82rem; color:#607080}
+#protokollChip{font-size:.8rem; padding:.2rem .55rem; background:#e6f4ea; border:1px solid #a8d5b5; border-radius:999px; white-space:nowrap}
+#protokollChip.warn{background:#fff3e0; border-color:#ffb74d}
+.bild{background:#fff; border:1px solid var(--linie); border-radius:12px; padding:.6rem .9rem 0; margin:1rem 0; text-align:center}
+.bild svg{width:100%; max-width:520px; height:auto; display:block; margin:0 auto}
+.bildtext{font-size:.9rem; color:#4a5560; text-align:left; margin:.2rem 0 .8rem; line-height:1.45}
+.wahlbau{display:flex; gap:.5rem; flex-wrap:wrap; margin:.6rem 0}
+.wahlbau button{font:inherit; font-size:.92rem; padding:.4rem .9rem; border-radius:9px;
+  border:1.5px solid var(--linie); background:#fff; cursor:pointer}
+.wahlbau button.an{background:var(--blau); color:#fff; border-color:var(--blau)}
+#tokenfeld{width:100%; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.78rem;
+  min-height:5.5rem; word-break:break-all; background:#101418; color:#7dff9b; border-radius:8px;
+  border:2px solid #2b3238; padding:.6rem}
+@media print{
+  header,.nav,.pillen,.balken{display:none}
+  section.phase{display:block !important; page-break-after:always}
+  body{font-size:11pt}
+  .lehrer{display:block}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="kopf">
+    <h1>Kennlinien <span>· Physik · Klasse 9/10</span></h1>
+    <div id="protokollChip">Protokoll: 0 Einträge</div>
+    <div class="uhr" id="uhr">--:--</div>
+    <button class="knopf klein" id="uhrKnopf">Pause</button>
+    <button class="knopf klein" id="lehrerKnopf">Lehrer-Ansicht</button>
+  </div>
+  <div class="balken"><div id="balken"></div></div>
+  <div class="pillen" id="pillen"></div>
+</header>
+
+<main>
+
+<!-- ================= PHASE 0: START ================= -->
+<section class="phase aktiv" data-titel="Start" data-min="2">
+  <h2>Zwei Bauteile, eine Messung – und zwei völlig verschiedene Wahrheiten</h2>
+  <p class="zeitnote">Diese Doppelstunde führt sich selbst durch. Ihr arbeitet zu zweit an einem
+  Gerät und klickt euch durch die Phasen. Unten rechts geht es weiter.</p>
+
+  <div class="bild">
+    <svg viewBox="0 0 520 190" role="img" aria-label="Konstantandraht und Glühlämpchen nebeneinander">
+      <rect x="0" y="0" width="520" height="190" fill="#fff"/>
+      <!-- Konstantandraht -->
+      <text x="130" y="24" font-size="15" text-anchor="middle" fill="#0b5aa0" font-weight="bold">Konstantandraht</text>
+      <line x1="40" y1="95" x2="80" y2="95" stroke="#1a2229" stroke-width="3"/>
+      <rect x="80" y="80" width="100" height="30" fill="#dfe7ec" stroke="#55636e" stroke-width="2.5"/>
+      <line x1="180" y1="95" x2="220" y2="95" stroke="#1a2229" stroke-width="3"/>
+      <circle cx="40" cy="95" r="5" fill="#55636e"/><circle cx="220" cy="95" r="5" fill="#55636e"/>
+      <text x="130" y="133" font-size="12.5" text-anchor="middle" fill="#4a5560">Widerstandsdraht, 60 Ω</text>
+      <!-- Glühlämpchen -->
+      <text x="390" y="24" font-size="15" text-anchor="middle" fill="#0b5aa0" font-weight="bold">Glühlämpchen</text>
+      <line x1="300" y1="95" x2="345" y2="95" stroke="#1a2229" stroke-width="3"/>
+      <circle cx="390" cy="95" r="30" fill="#fffbe6" stroke="#55636e" stroke-width="2.5"/>
+      <path d="M372 95 l7 -11 l7 11 l7 -11 l7 11 l7 -11" fill="none" stroke="#8d6e00" stroke-width="2.4"/>
+      <line x1="435" y1="95" x2="480" y2="95" stroke="#1a2229" stroke-width="3"/>
+      <circle cx="300" cy="95" r="5" fill="#55636e"/><circle cx="480" cy="95" r="5" fill="#55636e"/>
+      <text x="390" y="149" font-size="12.5" text-anchor="middle" fill="#4a5560">12 V / 1,1 W</text>
+      <text x="260" y="180" font-size="12" text-anchor="middle" fill="#7a8794">Beide leiten Strom durch Metall.</text>
+    </svg>
+    <p class="bildtext"><b>Die Frage dieser Doppelstunde:</b> Man legt an beide Bauteile
+    <b>2 Volt</b> an und misst den Widerstand. Heraus kommen 60 Ω und 62 Ω – praktisch dasselbe.
+    Darf man daraus schließen, dass die beiden sich gleich verhalten?</p>
+  </div>
+
+  <div class="karte blau"><h4>Worum es geht</h4>
+  <p>Ihr habt gelernt: <b>R = U / I</b>. Diese Formel darf man immer benutzen. Aber sie sagt euch
+  nur, wie groß der Widerstand <i>in genau diesem Augenblick</i> ist. Ob er auch bei einer anderen
+  Spannung noch derselbe ist, verrät sie nicht. Genau darum geht es heute – und die Antwort
+  entscheidet darüber, ob man aus <b>einer</b> Messung überhaupt etwas vorhersagen darf.</p></div>
+
+  <h3>Ihr könnt danach …</h3>
+  <ol>
+    <li>an einer Kennlinie erkennen, ob ein Bauteil ein <b>ohmscher Leiter</b> ist;</li>
+    <li>erklären, warum der Widerstand eines Glühlämpchens mit der Spannung <b>steigt</b>;</li>
+    <li>erklären, warum der Widerstand eines NTC bei Erwärmung <b>sinkt</b> – also genau umgekehrt;</li>
+    <li>begründen, warum beides auf <b>denselben</b> Vorgang zurückgeht und trotzdem verschieden ausgeht.</li>
+  </ol>
+
+  <div class="karte">
+    <h4>Spielregeln</h4>
+    <ul>
+      <li>Jede Phase hat eine Zeitangabe und eine eigene Uhr. Sie ist ein Vorschlag, kein Befehl.</li>
+      <li><b>Die Lösungen sind verschlossen</b> 🔒 und öffnen sich erst, wenn ihr eure eigene Antwort
+      eingetragen habt. Das ist kein Misstrauen, sondern der Trick: eine gelesene Lösung fühlt sich
+      richtig an, eine selbst gedachte sitzt.</li>
+      <li>Schreibt Ergebnisse in die gelben Felder, zeichnet in die Zeichenfelder. Alles wird
+      <b>mitprotokolliert</b> – oben rechts seht ihr, wie viele Einträge euer Protokoll hat.</li>
+      <li>Das Protokoll notiert auch, <b>wann</b> ihr eine Lösung geöffnet habt und was zu diesem
+      Zeitpunkt in eurem Feld stand. Eine ehrliche falsche Antwort ist besser als eine
+      abgeschriebene richtige.</li>
+      <li>Am Ende erzeugt ihr euren <b>Ergebnis-Code</b> und schickt ihn ab. Das dauert 20 Sekunden.</li>
+    </ul>
+  </div>
+
+  <div class="lehrer">
+    <h4>Für die Lehrkraft</h4>
+    <p><b>Vorbereitung: keine.</b> Kein Realexperiment, kein Netz, kein Login. Die Datei läuft
+    offline in Safari/Chrome, auch aus der Dateien-App heraus.</p>
+    <p><b>Ersetzt wurden:</b> (1) der Demonstrationsversuch „Kennlinie von Draht und Lämpchen
+    aufnehmen" durch einen virtuellen Messplatz mit gerechnetem Modell; (2) der Versuch
+    „Einschaltstrom mit Oszilloskop" durch eine gerechnete Standbildfolge; (3) „NTC im Wasserbad"
+    durch einen Temperaturregler mit Messwertanzeige.</p>
+    <p><b>Rückfallebene:</b> Bei Gerätestreik das Schülerheft (PDF) austeilen – es deckt denselben
+    Ablauf ab. <b>Lehrer-Ansicht</b> oben rechts zeigt in jeder Phase Lösungen und Hinweise;
+    Strg+P druckt alle Phasen samt Lehrerkästen.</p>
+  </div>
+</section>
+
+<!-- ================= PHASE 1: EINSTIEG MIT KONFLIKT ================= -->
+<section class="phase" data-titel="Einstieg" data-min="6">
+  <h2>1 · Die Messung bei 2 Volt</h2>
+  <p class="zeitnote">6 Minuten · zuerst raten, dann prüfen</p>
+
+  <div class="bild">
+    <svg viewBox="0 0 520 150" role="img" aria-label="Zwei Messungen bei 2 Volt mit fast gleichem Ergebnis">
+      <rect x="0" y="0" width="520" height="150" fill="#fff"/>
+      <rect x="18" y="18" width="228" height="112" rx="8" fill="#f4f6f8" stroke="#d3dae0"/>
+      <text x="132" y="40" font-size="13.5" text-anchor="middle" fill="#0b5aa0" font-weight="bold">Konstantandraht</text>
+      <rect x="42" y="52" width="82" height="26" rx="3" fill="#101418"/>
+      <text x="83" y="70" font-size="13" text-anchor="middle" fill="#7dff9b" font-family="monospace">2,00 V</text>
+      <rect x="140" y="52" width="82" height="26" rx="3" fill="#101418"/>
+      <text x="181" y="70" font-size="13" text-anchor="middle" fill="#7dff9b" font-family="monospace">33,3 mA</text>
+      <text x="132" y="104" font-size="16" text-anchor="middle" fill="#1a2229" font-weight="bold">R = 60,0 Ω</text>
+      <rect x="274" y="18" width="228" height="112" rx="8" fill="#f4f6f8" stroke="#d3dae0"/>
+      <text x="388" y="40" font-size="13.5" text-anchor="middle" fill="#0b5aa0" font-weight="bold">Glühlämpchen</text>
+      <rect x="298" y="52" width="82" height="26" rx="3" fill="#101418"/>
+      <text x="339" y="70" font-size="13" text-anchor="middle" fill="#7dff9b" font-family="monospace">2,00 V</text>
+      <rect x="396" y="52" width="82" height="26" rx="3" fill="#101418"/>
+      <text x="437" y="70" font-size="13" text-anchor="middle" fill="#7dff9b" font-family="monospace">32,0 mA</text>
+      <text x="388" y="104" font-size="16" text-anchor="middle" fill="#1a2229" font-weight="bold">R = 62,5 Ω</text>
+    </svg>
+    <p class="bildtext">Zwei Bauteile, dieselbe Spannung, fast derselbe Widerstand. Ein Unterschied
+    von 4 % – das schafft jede ungenaue Messung.</p>
+  </div>
+
+  <h3>Eure Prognose</h3>
+  <p>Jetzt wird die Spannung auf <b>12 Volt</b> erhöht. Was zeigen die beiden Widerstände dann?</p>
+  <div class="mc" id="mc-prognose" data-label="Prognose"></div>
+  <div class="rueck" id="rueck-prognose"></div>
+
+  <h3>Und jetzt eure Begründung</h3>
+  <p>Notiert in einem Satz, warum ihr das <i>vermutet</i>. Es gibt hier kein Falsch – nur ein Vorher.</p>
+  <textarea id="t-vermutung" data-label="Vermutung zum Einstieg" placeholder="Ich vermute, dass …"></textarea>
+
+  <div class="lehrer"><h4>Timing &amp; Hinweise</h4>
+  <p><b>Erwartete Verteilung:</b> Die Mehrheit wählt a) – „der Widerstand ist doch eine Eigenschaft
+  des Bauteils". Genau das ist die Fehlvorstellung, gegen die die Stunde arbeitet. Option d)
+  („beide steigen, weil die Spannung steigt") deckt eine zweite auf: R hänge <i>unmittelbar</i> von U ab.
+  Beides <b>nicht auflösen</b> – die Simulation macht das in Phase 2 selbst.</p>
+  <p>Die 2-V-Falle ist bewusst gebaut: 60,0 Ω gegen 62,5 Ω sind ununterscheidbar. Wer hier
+  vorschnell verallgemeinert, merkt es gleich selbst.</p></div>
+</section>
+
+<!-- ================= PHASE 2: KERN – VIRTUELLER MESSPLATZ ================= -->
+<section class="phase" data-titel="Messplatz" data-min="12">
+  <h2>2 · Der Messplatz – dreht selbst auf</h2>
+  <p class="zeitnote">12 Minuten · virtueller Messplatz, Partnerarbeit</p>
+
+  <div class="wahlbau" id="bauteilwahl">
+    <button data-bt="draht" class="an">Konstantandraht</button>
+    <button data-bt="lampe">Glühlämpchen</button>
+    <button data-bt="beide">beide vergleichen</button>
+  </div>
+
+  <canvas id="c-modell" width="900" height="380"></canvas>
+
+  <label class="reg">Spannung U: <span id="l-par">2,0</span> V</label>
+  <input type="range" id="r-par" min="0" max="120" value="20" step="1">
+  <div class="werte">
+    <div class="tag">U = <b id="a-u">2,00 V</b></div>
+    <div class="tag">I = <b id="a-i">33,3 mA</b></div>
+    <div class="tag">R = U/I = <b id="a-r">60,0 Ω</b></div>
+    <div class="tag" id="tag-temp">Wendeltemperatur: <b id="a-t">–</b></div>
+  </div>
+  <p class="videohinweis">* Modellwerte einer Simulation, keine echten Messwerte. Der Draht ist als
+  idealer Konstantandraht gerechnet, das Lämpchen über die Strahlungsbilanz der Wendel.</p>
+
+  <div class="karte"><h4>Aufträge</h4>
+  <ol>
+    <li>Stellt <b>2,0 V</b> ein und lest bei beiden Bauteilen R ab. Stellt dann <b>12,0 V</b> ein und
+    lest wieder ab. <b>Schreibt alle vier Werte auf.</b></li>
+    <li>Schaltet auf „beide vergleichen". Bei welcher Spannung liegen die beiden Kennlinien
+    aufeinander, wo laufen sie auseinander? Was heißt das für eine <i>einzelne</i> Messung?</li>
+    <li><b>Die entscheidende Frage:</b> In beiden Bauteilen leitet Metall den Strom. Trotzdem bleibt
+    R beim Draht gleich und steigt beim Lämpchen auf mehr als das Doppelte. Was ist beim
+    Lämpchen anders? (Tipp: schaut auf die Wendeltemperatur.)</li>
+  </ol></div>
+
+  <label class="reg">Notiz zu Auftrag 1 – die vier Widerstandswerte:</label>
+  <textarea id="t-k1" data-label="Messplatz – Auftrag 1 (vier R-Werte)" placeholder="Draht bei 2 V: … Ω, bei 12 V: … Ω — Lämpchen bei 2 V: … Ω, bei 12 V: … Ω"></textarea>
+  <label class="reg">Notiz zu Auftrag 2 und 3:</label>
+  <textarea id="t-k2" data-label="Messplatz – Auftrag 2 und 3"></textarea>
+
+  <details class="gesperrt" data-fuer="t-k1,t-k2" data-min="30">
+    <summary>Kontrolle – erst nach eigenen Notizen öffnen</summary>
+    <p><b>Auftrag 1.</b> Draht: 60,0 Ω bei 2 V und 60,0 Ω bei 12 V – unverändert.
+    Lämpchen: 62,5 Ω bei 2 V und 131,1 Ω bei 12 V – mehr als das Doppelte.</p>
+    <p><b>Auftrag 2.</b> Unterhalb von etwa 2 V liegen beide Kennlinien fast aufeinander; darüber
+    biegt die Lämpchen-Kennlinie nach unten ab, weil der Strom immer weniger stark zunimmt.
+    Folgerung: <b>Eine einzelne Messung sagt nichts darüber, wie sich das Bauteil bei anderen
+    Spannungen verhält.</b> Man braucht die ganze Kennlinie.</p>
+    <p><b>Auftrag 3.</b> Anders ist die <b>Temperatur</b>. Der dünne Wolframdraht der Wendel wird vom
+    Strom auf rund 2500 K aufgeheizt – deshalb leuchtet er ja. Der dicke Konstantandraht bleibt
+    dabei praktisch handwarm. Nicht die Spannung ändert den Widerstand, sondern die Wärme, die
+    der Strom erzeugt.</p>
+  </details>
+
+  <div class="lehrer"><h4>Zum Modell</h4>
+  <p><b>Annahmen:</b> Konstantandraht ideal temperaturunabhängig (60,0 Ω). Lämpchen als
+  Wolframwendel mit R(T) = 12 Ω · (1 + 4,5·10⁻³ · (T − 293 K)), Temperatur aus der
+  Strahlungsbilanz U²/R = ε σ A (T⁴ − T₀⁴) mit ε = 0,35 und A = 1,42 mm², kalibriert auf
+  12 V → 2499 K, 91,5 mA, 1,10 W. Warm/Kalt-Verhältnis 10,9 (Lehrbuchwert rund 10).</p>
+  <p><b>Was das Modell NICHT leistet:</b> keine Wärmeleitung über die Zuleitungen, keine
+  Einschaltdynamik (die kommt als Standbildfolge in Phase 3), kein Alterungseffekt. Unter etwa
+  1,5 V wird die Strahlungsbilanz unrealistisch, weil dort real die Wärmeleitung überwiegt –
+  die Kennlinie stimmt dort qualitativ, nicht quantitativ.</p>
+  <p><b>Fehlvorstellung, die hier sichtbar wird:</b> „R hängt von U ab". Gegenmittel beim
+  Herumgehen: <i>„Halte 12 V und warte gedanklich, bis die Wendel abkühlt – was passiert mit R?
+  Die Spannung ändert sich dabei nicht."</i></p></div>
+</section>
+
+<!-- ================= PHASE 3: BELEG – EINSCHALTSTROM ================= -->
+<section class="phase" data-titel="Beleg" data-min="7">
+  <h2>3 · Der Versuch, den man nicht glauben will</h2>
+  <p class="zeitnote">7 Minuten · Standbildfolge statt Oszilloskop</p>
+
+  <p>Wenn der Widerstand des Lämpchens von der Temperatur abhängt, dann muss im <b>ersten
+  Augenblick</b> nach dem Einschalten etwas Merkwürdiges passieren: Die Wendel ist dann noch kalt.</p>
+
+  <div class="bild">
+    <svg viewBox="0 0 520 210" role="img" aria-label="Stromverlauf beim Einschalten in vier Standbildern">
+      <rect x="0" y="0" width="520" height="210" fill="#fff"/>
+      <line x1="45" y1="150" x2="500" y2="150" stroke="#14202a" stroke-width="1.6"/>
+      <line x1="45" y1="150" x2="45" y2="22" stroke="#1565c0" stroke-width="1.6"/>
+      <text x="272" y="176" font-size="12" text-anchor="middle" fill="#14202a">Zeit nach dem Einschalten</text>
+      <text x="16" y="90" font-size="12" fill="#1565c0" transform="rotate(-90 16 90)" text-anchor="middle">Strom I</text>
+      <line x1="42" y1="40" x2="48" y2="40" stroke="#1565c0"/><text x="38" y="44" font-size="10" text-anchor="end" fill="#1565c0">1000 mA</text>
+      <line x1="42" y1="128" x2="48" y2="128" stroke="#1565c0"/><text x="38" y="132" font-size="10" text-anchor="end" fill="#1565c0">92 mA</text>
+      <path d="M45 150 L58 40 C 90 40, 110 118, 150 126 C 220 133, 330 128, 500 128"
+            fill="none" stroke="#c62828" stroke-width="2.6"/>
+      <line x1="58" y1="40" x2="58" y2="150" stroke="#c62828" stroke-width=".7" stroke-dasharray="3 3"/>
+      <text x="66" y="34" font-size="11.5" fill="#c62828" font-weight="bold">kalt: R = 12 Ω → rund 1000 mA</text>
+      <text x="300" y="120" font-size="11.5" fill="#0b5aa0" font-weight="bold">heiß: R = 131 Ω → 92 mA</text>
+      <text x="150" y="196" font-size="11" text-anchor="middle" fill="#7a8794">rund 0,1 s</text>
+      <line x1="58" y1="160" x2="150" y2="160" stroke="#7a8794" stroke-width=".8"/>
+      <line x1="58" y1="157" x2="58" y2="163" stroke="#7a8794"/><line x1="150" y1="157" x2="150" y2="163" stroke="#7a8794"/>
+    </svg>
+    <p class="bildtext">Gerechneter Verlauf für unser Lämpchen an 12 V. Im ersten Moment ist die
+    Wendel kalt (12 Ω), erst nach etwa einer Zehntelsekunde ist sie auf Betriebstemperatur.</p>
+  </div>
+
+  <div class="karte blau"><h4>Rechnet nach</h4>
+  <p>Kalte Wendel: R = 12 Ω. Betriebswarme Wendel: R = 131 Ω. Die Spannung ist beide Male 12 V.</p></div>
+
+  <label class="reg">Wie groß ist der Strom im ersten Augenblick, und wie oft so groß ist er
+  verglichen mit dem Betriebsstrom von 92 mA?</label>
+  <textarea id="t-einschalt" data-label="Einschaltstrom – Rechnung"></textarea>
+
+  <details class="gesperrt" data-fuer="t-einschalt" data-min="30">
+    <summary>Kontrolle</summary>
+    <p>I = U / R = 12 V / 12 Ω = <b>1,0 A = 1000 mA</b>. Das ist rund <b>11-mal</b> so viel wie die
+    92 mA im Betrieb – genau das Warm/Kalt-Verhältnis des Widerstands.</p>
+    <p><b>Und darum</b> gehen Glühlampen fast immer <i>beim Einschalten</i> kaputt und fast nie
+    mitten im Betrieb: Der kurze Stromstoß belastet die dünnste Stelle der Wendel am stärksten.
+    Wer je eine Lampe hat durchbrennen sehen, hat dabei den Schalter betätigt.</p>
+  </details>
+
+  <div class="lehrer"><h4>Zur Standbildfolge</h4>
+  <p>Das Bild ist ein <b>gerechneter</b> Verlauf, kein Oszillogramm: Anfangs- und Endwert stammen
+  aus dem Modell (12 Ω kalt, 131 Ω heiß), die Anstiegszeit von rund 0,1 s ist ein
+  Literaturwert für kleine Lämpchen und im Modell nicht hergeleitet. Das ehrlich sagen, wenn
+  jemand nachfragt.</p>
+  <p><b>Der Aha-Moment</b> ist nicht die Zahl, sondern die Alltagsbeobachtung: Lampen sterben beim
+  Einschalten. Wer das schon erlebt hat, hat jetzt die Erklärung.</p></div>
+</section>
+
+<!-- ================= PHASE 4: MESSREIHE – NTC ================= -->
+<section class="phase" data-titel="Messreihe" data-min="15">
+  <h2>4 · Das dritte Bauteil: der NTC im Wasserbad</h2>
+  <p class="zeitnote">15 Minuten · Messreihe aufnehmen, eintragen, Diagramm</p>
+
+  <p>Ein <b>NTC</b> („negative temperature coefficient") ist ein Halbleiter-Bauteil. Er steckt in
+  jedem digitalen Fieberthermometer. Hier hängt er im Wasserbad – ihr stellt die Temperatur ein
+  und lest seinen Widerstand ab. <b>Der Strom durch ihn ist so klein, dass er sich nicht selbst
+  erwärmt</b>; die Temperatur kommt allein von außen.</p>
+
+  <canvas id="c-bad" width="900" height="200"></canvas>
+  <label class="reg">Temperatur des Wasserbads ϑ: <span id="l-theta">20</span> °C</label>
+  <input type="range" id="r-theta" min="20" max="100" value="20" step="1">
+  <div class="werte">
+    <div class="tag">ϑ = <b id="a-theta">20 °C</b></div>
+    <div class="tag">R = <b id="a-rntc">5,74 kΩ</b></div>
+  </div>
+  <p class="videohinweis">* Modellwerte: R(T) = 4,7 kΩ · exp(3500 K · (1/T − 1/298 K)), typische
+  Kennwerte eines 4,7-kΩ-NTC.</p>
+
+  <div class="karte"><h4>Auftrag</h4>
+  <p>Stellt nacheinander <b>20, 40, 60, 80 und 100 °C</b> ein und tragt die abgelesenen Widerstände
+  in <b>kΩ</b> ein (zwei Nachkommastellen). Dann auf „prüfen" tippen.</p></div>
+
+  <table class="messtabelle" id="tab-mess" data-label="Messreihe NTC">
+    <tr><th>ϑ in °C</th><td>20</td><td>40</td><td>60</td><td>80</td><td>100</td></tr>
+    <tr><th>R in kΩ</th>
+      <td><input inputmode="decimal" data-soll="5.74" data-tol="0.30"></td>
+      <td><input inputmode="decimal" data-soll="2.68" data-tol="0.15"></td>
+      <td><input inputmode="decimal" data-soll="1.37" data-tol="0.09"></td>
+      <td><input inputmode="decimal" data-soll="0.76" data-tol="0.06"></td>
+      <td><input inputmode="decimal" data-soll="0.44" data-tol="0.05"></td>
+    </tr>
+  </table>
+  <button class="knopf voll" id="k-pruefe-mess">Messreihe prüfen &amp; Diagramm zeichnen</button>
+  <div class="rueck" id="rueck-mess"></div>
+  <canvas id="c-diagramm" width="900" height="400"></canvas>
+
+  <label class="reg">Auswertung – beschreibt den Verlauf. Ist R proportional zu ϑ? Prüft das mit
+  einer Rechnung, nicht mit dem Auge.</label>
+  <textarea id="t-auswertung" data-label="Auswertung der Messreihe"></textarea>
+
+  <details class="gesperrt" data-fuer="t-auswertung" data-min="40">
+    <summary>Kontrolle</summary>
+    <p><b>Der Widerstand fällt</b>, und zwar von 5,74 kΩ auf 0,44 kΩ – auf etwa <b>ein Dreizehntel</b>,
+    während die Temperatur nur auf das Fünffache in °C steigt.</p>
+    <p><b>Proportional ist das nicht</b>, auch nicht umgekehrt proportional. Gegenprobe mit dem
+    Produkt: 20 · 5,74 = 114,8 aber 100 · 0,44 = 44 – bei umgekehrter Proportionalität müsste
+    dasselbe herauskommen. Der Verlauf ist <b>exponentiell</b>: Je 20 °C mehr etwa halbiert sich
+    der Widerstand (5,74 → 2,68 → 1,37 → 0,76 → 0,44; die Faktoren sind 0,47 / 0,51 / 0,55 / 0,58).</p>
+    <p><b>Wichtig für später:</b> Genau deshalb muss man einen NTC <b>kalibrieren</b>, bevor man mit
+    ihm Temperaturen messen kann. Aus „halb so viel Widerstand" folgt eben nicht „doppelt so warm".</p>
+  </details>
+
+  <div class="lehrer"><h4>Datenherkunft &amp; Lernmoment</h4>
+  <p><b>Sollwerte</b> aus R(T) = 4,7 kΩ · exp(3500 K · (1/T − 1/298,15 K)): 5,74 / 2,68 / 1,37 /
+  0,76 / 0,44 kΩ. Toleranz rund 5 % – das deckt Ablesen und Runden ab, nicht Raten.</p>
+  <p><b>Der eigentliche Lernmoment</b> ist nicht das Fallen, sondern das <b>Nicht-Proportional-Sein</b>.
+  Erfahrungsgemäß schreiben viele „R ist umgekehrt proportional zu ϑ", weil es fällt. Die
+  Gegenprobe mit dem Produkt ϑ·R ist die Stelle, an der das kippt – darauf beim Herumgehen
+  ausdrücklich zeigen: <i>„Rechne mal ϑ mal R für die erste und die letzte Spalte."</i></p>
+  <p>Das Diagramm wird nach dem Prüfen automatisch gezeichnet – die Modellkurve grau, die eigenen
+  Punkte blau. Wer daneben liegt, sieht es sofort.</p></div>
+</section>
+
+<!-- ================= PHASE 5: GEGENLÄUFIGKEIT ================= -->
+<section class="phase" data-titel="Gegenläufig" data-min="10">
+  <h2>5 · Dasselbe passiert – und es geht entgegengesetzt aus</h2>
+  <p class="zeitnote">10 Minuten · die Aufgabe, an der sich Verstehen von Auswendiglernen trennt</p>
+
+  <div class="karte blau"><h4>Der Befund</h4>
+  <table>
+    <tr><th></th><th>Metall (Glühwendel)</th><th>Halbleiter (NTC)</th></tr>
+    <tr><td><b>wird erwärmt</b></td><td>von 20 °C auf rund 2500 K</td><td>von 20 °C auf 100 °C</td></tr>
+    <tr><td><b>Widerstand</b></td><td>wird <b>10,9-mal so groß</b></td><td>wird <b>0,08-mal so groß</b></td></tr>
+    <tr><td><b>Richtung</b></td><td style="color:#c62828"><b>steigt</b></td><td style="color:#2e7d32"><b>fällt</b></td></tr>
+  </table></div>
+
+  <p>In beiden Fällen passiert beim Erwärmen <b>dasselbe</b>: Die Atomrümpfe im Kristallgitter
+  schwingen stärker. Es sind aber <b>zwei</b> Wirkungen im Spiel:</p>
+
+  <div class="zwei">
+    <div class="karte"><h4>Wirkung 1 – Behinderung</h4>
+    <p>Stärker schwingende Gitteratome bringen die Elektronen häufiger vom Weg ab. Das
+    <b>erhöht</b> den Widerstand. Diese Wirkung gibt es in <b>jedem</b> Festkörper.</p></div>
+    <div class="karte"><h4>Wirkung 2 – Nachschub</h4>
+    <p>Wärme kann Elektronen aus ihren Bindungen lösen, sodass <b>mehr</b> frei bewegliche
+    Ladungsträger da sind. Das <b>senkt</b> den Widerstand.</p></div>
+  </div>
+
+  <label class="reg">Warum gewinnt beim Metall die eine und beim Halbleiter die andere Wirkung?
+  (Tipp: Wie viele freie Elektronen hat ein Metall schon <i>vor</i> dem Erwärmen?)</label>
+  <textarea id="t-gegen" data-label="Gegenläufigkeit – welche Wirkung gewinnt" style="min-height:6rem"></textarea>
+
+  <details class="gesperrt" data-fuer="t-gegen" data-min="60">
+    <summary>Kontrolle</summary>
+    <p><b>Im Metall</b> ist praktisch jedes Atom bereits mit einem freien Elektron am Start – das
+    „Elektronengas" ist schon vollständig da. Wirkung 2 kann kaum noch etwas hinzufügen; es gibt
+    keinen nennenswerten Nachschub. Übrig bleibt Wirkung 1: <b>Der Widerstand steigt.</b></p>
+    <p><b>Im Halbleiter</b> sind bei Zimmertemperatur fast alle Elektronen fest gebunden; es gibt
+    sehr wenige freie Ladungsträger. Schon geringe Wärme löst viele zusätzliche heraus – die Zahl
+    der Ladungsträger steigt <b>exponentiell</b>. Wirkung 2 überholt Wirkung 1 mit Abstand:
+    <b>Der Widerstand fällt.</b></p>
+    <p><b>Merkregel:</b> Wer schon alles hat, kann nur verlieren – wer fast nichts hat, gewinnt
+    durch Wärme viel dazu.</p>
+  </details>
+
+  <div class="lehrer"><h4>Die Kernstelle der Stunde</h4>
+  <p>Hier trennt sich Verstehen von Auswendiglernen. Wer nur „Metall steigt, Halbleiter fällt"
+  behält, kann Frage 5 und 6 im Quiz nicht lösen. <b>Nicht vorsagen</b> – die Tabelle und die
+  zwei Kästen enthalten alles, was man braucht.</p>
+  <p><b>Bewusst weggelassen:</b> Bändermodell, Bandlücke, Dotierung. Das kommt später; hier reicht
+  „gebundene und freie Elektronen". Wer danach fragt, bekommt den Vertiefungskasten in Phase 6.</p>
+  <p><b>Rückfrage beim Herumgehen:</b> <i>„Wenn du einen Halbleiter immer weiter abkühlst – was
+  passiert dann mit dem Widerstand, und warum hört das irgendwann auf, praktisch zu sein?"</i>
+  (Er wird zum Isolator.)</p></div>
+</section>
+
+<!-- ================= PHASE 6: SICHERUNG ================= -->
+<section class="phase" data-titel="Merksatz" data-min="7">
+  <h2>6 · Die Erklärung – ein Satz, der alles trägt</h2>
+  <p class="zeitnote">7 Minuten · Sicherung, bitte ins Heft</p>
+
+  <div class="karte merk"><h4>Merksatz</h4>
+  <p style="font-size:1.15rem"><b>R = U/I darf man immer ausrechnen. Aber nur bei einem ohmschen
+  Leiter kommt bei jeder Spannung derselbe Wert heraus – überall sonst ändert sich mit dem Strom
+  auch die Temperatur, und mit der Temperatur der Widerstand.</b></p>
+  <ul>
+    <li><b>Konstantandraht:</b> bleibt kalt → R = 60 Ω bei jeder Spannung → Kennlinie ist eine
+    <b>Gerade durch den Ursprung</b>. Ohmscher Leiter.</li>
+    <li><b>Glühlämpchen:</b> Strom heizt die Wendel auf rund 2500 K → stärkere Gitterschwingungen →
+    R steigt von 12 Ω auf 131 Ω → Kennlinie wird <b>flacher</b>.</li>
+    <li><b>NTC:</b> Wärme setzt zusätzliche Ladungsträger frei → R fällt von 5,74 kΩ auf 0,44 kΩ →
+    Kennlinie wird <b>steiler</b>.</li>
+  </ul></div>
+
+  <div class="karte"><h4>Und zurück zur Einstiegsfrage</h4>
+  <p>Bei 2 V zeigten Draht und Lämpchen 60 Ω und 62,5 Ω – ununterscheidbar. Bei 12 V stehen 60 Ω
+  gegen 131 Ω. <b>Die eine Messung war nicht falsch, sie war nur nicht übertragbar.</b> Sie galt
+  für genau einen Betriebspunkt. Wer aus ihr auf andere Spannungen schließt, unterstellt
+  stillschweigend, das Bauteil sei ohmsch – und genau das muss man erst nachweisen.</p>
+  <p style="margin-top:.6rem"><b>Vergleicht mit eurer Prognose aus Phase 1.</b> Wenn ihr falsch
+  lagt: Was war der Denkfehler – habt ihr den Widerstand für eine feste Eigenschaft gehalten,
+  oder habt ihr ihn direkt von der Spannung abhängen lassen?</p></div>
+
+  <h3>Selbstcheck</h3>
+  <p>Ein Bauteil zeigt bei 3 V einen Widerstand von 50 Ω und bei 9 V ebenfalls 50 Ω. Was folgt daraus?</p>
+  <div class="mc" id="mc-check" data-label="Selbstcheck"></div>
+  <div class="rueck" id="rueck-check"></div>
+
+  <details><summary>Für Genaue: Ist „ohmsch" eigentlich eine Eigenschaft des Materials?
+    <span class="stern">★ Vertiefung</span></summary>
+    <p>In vielen Büchern steht sinngemäß: <i>„Metalle werden beim Erwärmen hochohmiger. Konstantan
+    dagegen hat einen konstanten Widerstand."</i> Das klingt, als sei Konstantan kein Metall.</p>
+    <p><b>Genauer:</b> Konstantan <i>ist</i> ein Metall – eine Legierung aus etwa 55 % Kupfer und
+    44 % Nickel – und in ihm gilt derselbe Mechanismus wie in jedem anderen Metall. Nur ist sein
+    Temperaturkoeffizient durch die Mischung fast auf null gebracht: rund 4·10⁻⁵ pro Kelvin
+    gegenüber 3,9·10⁻³ bei reinem Kupfer, also etwa <b>hundertmal kleiner</b>. Deshalb heißt er so.</p>
+    <p><b>Und daraus folgt das eigentlich Interessante:</b> „Ohmsch" ist gar keine Stoffklasse,
+    sondern eine <b>Betriebsbedingung</b> – nämlich <i>konstante Temperatur</i>. Ein Kupferdraht ist
+    ohmsch, solange man ihn kühl hält. Sogar die Glühwendel ist bei jeder <i>festen</i> Temperatur
+    ein sauberer ohmscher Leiter; krumm wird ihre Kennlinie nur, weil sich beim Durchfahren der
+    Spannung die Temperatur mitändert. Man misst also nie „das Bauteil", sondern immer
+    „das Bauteil bei dieser Temperatur".</p>
+  </details>
+
+  <div class="lehrer"><h4>Sicherung</h4>
+  <p><b>An die Tafel gehören</b> der Merksatz und die drei Spiegelstriche – mehr nicht. Die
+  Zahlenwerte dürfen weg, die Richtungen (konstant / steigt / fällt) nicht.</p>
+  <p><b>Der Vertiefungskasten</b> ist die Stelle, an der dieses Material dem üblichen Schulbuchtext
+  widerspricht: Nicht „Konstantan ist anders als Metall", sondern „Konstantan ist ein Metall mit
+  weggezüchtetem Temperaturkoeffizienten". Für starke Klassen lohnt es, das ins Plenum zu heben –
+  es räumt die Vorstellung ab, es gebe zwei Sorten von Stoffen.</p>
+  <p><b>Anschluss:</b> nächste Stunde Reihen- und Parallelschaltung, oder direkt der NTC als
+  Temperatursensor in einer Schaltung (Spannungsteiler).</p></div>
+</section>
+
+<!-- ================= PHASE 7: AUFGABEN ================= -->
+<section class="phase" data-titel="Aufgaben" data-min="18">
+  <h2>7 · Aufgaben</h2>
+  <p class="zeitnote">18 Minuten · A1–A3 alle, A4/A5 für Schnelle · Lösungen jeweils darunter</p>
+
+  <div class="aufgabe">
+    <p><span class="nr">A1</span> Zeichnet in das erste Feld die <b>Schaltung</b>, mit der man eine
+    Kennlinie aufnimmt (Spannungsquelle regelbar, Bauteil, Amperemeter, Voltmeter – achtet darauf,
+    welches Messgerät in Reihe und welches parallel liegt). Skizziert im zweiten Feld die
+    <b>beiden Kennlinien</b> in ein I-U-Diagramm: Konstantandraht und Glühlämpchen.</p>
+    <div class="zeichenfeld" data-zid="a1a" data-titel="a) Schaltung zur Kennlinienaufnahme" data-label="Skizze a) Schaltung" data-hoehe="300"></div>
+    <div class="zeichenfeld" data-zid="a1b" data-titel="b) I-U-Diagramm mit beiden Kennlinien" data-label="Skizze b) Kennlinien" data-hoehe="300"></div>
+    <details class="gesperrt" data-fuer="zeichnung:a1a,zeichnung:a1b">
+      <summary>Lösung A1</summary>
+      <div class="bild">
+        <svg viewBox="0 0 520 175" role="img" aria-label="Schaltung und Kennlinien als Lösung">
+          <rect x="0" y="0" width="520" height="175" fill="#fff"/>
+          <!-- Schaltung -->
+          <text x="120" y="16" font-size="12" text-anchor="middle" fill="#0b5aa0" font-weight="bold">a) Schaltung</text>
+          <rect x="30" y="30" width="180" height="90" fill="none" stroke="#1a2229" stroke-width="2"/>
+          <circle cx="30" cy="75" r="13" fill="#fff" stroke="#1a2229" stroke-width="2"/>
+          <text x="30" y="80" font-size="12" text-anchor="middle">U</text>
+          <path d="M22 68 l16 0" stroke="#1a2229" stroke-width="1.2"/>
+          <line x1="55" y1="24" x2="75" y2="36" stroke="#c62828" stroke-width="1.6"/>
+          <circle cx="105" cy="30" r="12" fill="#fff" stroke="#1a2229" stroke-width="2"/>
+          <text x="105" y="35" font-size="12" text-anchor="middle">A</text>
+          <rect x="145" y="22" width="46" height="16" fill="#dfe7ec" stroke="#1a2229" stroke-width="2"/>
+          <text x="168" y="52" font-size="10" text-anchor="middle" fill="#4a5560">Bauteil</text>
+          <line x1="145" y1="120" x2="145" y2="140" stroke="#1a2229" stroke-width="2"/>
+          <line x1="191" y1="120" x2="191" y2="140" stroke="#1a2229" stroke-width="2"/>
+          <line x1="145" y1="140" x2="191" y2="140" stroke="#1a2229" stroke-width="2"/>
+          <circle cx="168" cy="140" r="12" fill="#fff" stroke="#1a2229" stroke-width="2"/>
+          <text x="168" y="145" font-size="12" text-anchor="middle">V</text>
+          <text x="120" y="167" font-size="10.5" text-anchor="middle" fill="#4a5560">A in Reihe · V parallel zum Bauteil</text>
+          <!-- Kennlinien -->
+          <text x="380" y="16" font-size="12" text-anchor="middle" fill="#0b5aa0" font-weight="bold">b) Kennlinien</text>
+          <line x1="290" y1="140" x2="500" y2="140" stroke="#14202a" stroke-width="1.4"/>
+          <line x1="290" y1="140" x2="290" y2="26" stroke="#14202a" stroke-width="1.4"/>
+          <text x="497" y="155" font-size="10.5" text-anchor="end" fill="#14202a">U</text>
+          <text x="284" y="32" font-size="10.5" text-anchor="end" fill="#14202a">I</text>
+          <line x1="290" y1="140" x2="480" y2="34" stroke="#1565c0" stroke-width="2.4"/>
+          <path d="M290 140 C 340 110, 400 88, 480 78" fill="none" stroke="#c62828" stroke-width="2.4"/>
+          <text x="452" y="30" font-size="10.5" fill="#1565c0" text-anchor="end">Draht: Gerade</text>
+          <text x="478" y="95" font-size="10.5" fill="#c62828" text-anchor="end">Lämpchen: flacher werdend</text>
+        </svg>
+      </div>
+      <p><b>Zur Schaltung:</b> Das <b>Amperemeter liegt in Reihe</b> (der zu messende Strom muss
+      hindurch), das <b>Voltmeter parallel</b> zum Bauteil (es misst die Spannung <i>über</i> ihm).
+      Vertauscht man beides, schließt das Amperemeter die Quelle kurz.</p>
+      <p><b>Zu den Kennlinien:</b> Beide beginnen im Ursprung – ohne Spannung kein Strom. Der Draht
+      ergibt eine <b>Gerade</b>, das Lämpchen eine nach unten <b>abbiegende</b> Kurve, weil bei
+      höherer Spannung der wachsende Widerstand den Stromzuwachs bremst.</p>
+      <p><b>Häufiger Fehler:</b> die Lämpchenkurve nach <i>oben</i> biegen. Das wäre ein Bauteil mit
+      <i>sinkendem</i> Widerstand – also ein NTC, nicht ein Lämpchen.</p>
+    </details>
+  </div>
+
+  <div class="aufgabe">
+    <p><span class="nr">A2</span> An zwei unbekannten Bauteilen wurde gemessen. Berechnet jeweils
+    R = U/I für alle drei Betriebspunkte und entscheidet begründet, welches Bauteil ein ohmscher
+    Leiter ist.</p>
+    <table>
+      <tr><th>U in V</th><td>2,0</td><td>6,0</td><td>12,0</td></tr>
+      <tr><th>Bauteil X: I in mA</th><td>33,3</td><td>100,0</td><td>200,0</td></tr>
+      <tr><th>Bauteil Y: I in mA</th><td>32,0</td><td>60,8</td><td>91,5</td></tr>
+    </table>
+    <textarea id="t-a2" data-label="A2 – ohmsch oder nicht" style="min-height:6rem"></textarea>
+    <details class="gesperrt" data-fuer="t-a2" data-min="40"><summary>Lösung A2</summary>
+      <p><b>Bauteil X:</b> 2,0/0,0333 = 60 Ω · 6,0/0,100 = 60 Ω · 12,0/0,200 = 60 Ω.
+      Dreimal derselbe Wert → <b>ohmscher Leiter</b> (der Konstantandraht).</p>
+      <p><b>Bauteil Y:</b> 2,0/0,0320 = 62,5 Ω · 6,0/0,0608 = 98,7 Ω · 12,0/0,0915 = 131,1 Ω.
+      Der Widerstand mehr als verdoppelt sich → <b>kein ohmscher Leiter</b> (das Glühlämpchen).</p>
+      <p><b>Abgrenzung:</b> Falsch wäre „Y hat keinen Widerstand von 131 Ω, weil R sich ändert".
+      R = U/I gilt auch bei Y – für jeden Betriebspunkt einzeln. Nur ist der Wert eben nicht
+      übertragbar.</p>
+    </details>
+  </div>
+
+  <div class="aufgabe">
+    <p><span class="nr">A3</span> Unser Lämpchen zieht bei 12,0 V einen Strom von 91,5 mA.
+    Ein Mitschüler rechnet: <i>„Dann fließen bei der halben Spannung, also 6,0 V, genau
+    45,8 mA – halbe Spannung, halber Strom."</i> Wie groß ist der Betriebswiderstand bei 12 V?
+    Und was ist an der Rechnung falsch? Der tatsächliche Wert bei 6,0 V beträgt 60,8 mA –
+    begründet die Abweichung <b>physikalisch</b>.</p>
+    <textarea id="t-a3" data-label="A3 – Kernaufgabe" style="min-height:7rem"></textarea>
+    <details class="gesperrt" data-fuer="t-a3" data-min="60"><summary>Lösung A3</summary>
+      <p><b>Betriebswiderstand:</b> R = 12,0 V / 0,0915 A = <b>131 Ω</b>.</p>
+      <p><b>Der Denkfehler:</b> Die Rechnung setzt voraus, dass R konstant bleibt – sie behandelt das
+      Lämpchen also als ohmschen Leiter. Genau das ist es nicht.</p>
+      <p><b>Physikalisch:</b> Bei 6,0 V wird nur etwa ein Drittel der Leistung umgesetzt, die Wendel
+      wird deutlich weniger heiß (rund 1900 K statt 2500 K). Ihr Widerstand ist deshalb kleiner:
+      98,7 Ω statt 131 Ω. Ein <b>kleinerer</b> Widerstand lässt <b>mehr</b> Strom durch als erwartet –
+      daher 60,8 mA statt 45,8 mA, also rund <b>33 % mehr</b>.</p>
+      <p><b>Kontrolle:</b> 6,0 V / 0,0608 A = 98,7 Ω – passt zum genannten Wert.</p>
+      <p><b>Abgrenzung:</b> „Die Formel R = U/I gilt hier nicht" ist falsch. Sie gilt. Was nicht gilt,
+      ist die Annahme, R sei bei 6 V derselbe wie bei 12 V.</p>
+    </details>
+  </div>
+
+  <div class="aufgabe">
+    <p><span class="nr">A4</span> <span class="stern">★</span> Beim Erwärmen schwingen die
+    Gitteratome in <b>jedem</b> Festkörper stärker – auch im NTC. Trotzdem sinkt sein Widerstand.
+    Erklärt, welche der beiden Wirkungen (Behinderung / Nachschub) jeweils gewinnt, und sagt
+    voraus: Was passiert mit dem Widerstand eines NTC, wenn man ihn stark <b>abkühlt</b>, etwa auf
+    −40 °C?</p>
+    <textarea id="t-a4" data-label="A4 – zwei Wirkungen" style="min-height:6rem"></textarea>
+    <details class="gesperrt" data-fuer="t-a4" data-min="40"><summary>Lösung A4</summary>
+      <p><b>Im Metall</b> sind die freien Elektronen schon alle vorhanden – Nachschub ist nicht
+      möglich, also gewinnt die Behinderung: R steigt.</p>
+      <p><b>Im Halbleiter</b> sind bei Zimmertemperatur nur sehr wenige Ladungsträger frei. Wärme
+      löst exponentiell viele weitere heraus; dieser Zugewinn ist um Größenordnungen stärker als
+      die zusätzliche Behinderung. Also gewinnt der Nachschub: R fällt.</p>
+      <p><b>Vorhersage beim Abkühlen:</b> Der Widerstand <b>steigt stark an</b> – die Ladungsträger
+      „frieren" in ihre Bindungen zurück. Mit unserer Modellformel bei −40 °C:
+      R = 4,7 kΩ · exp(3500 · (1/233,15 − 1/298,15)) ≈ <b>123 kΩ</b>, also mehr als das
+      Zwanzigfache des Werts bei 20 °C. Bei genügend tiefer Temperatur wird ein Halbleiter zum
+      <b>Isolator</b> – das ist der entscheidende Unterschied zum Metall, das umgekehrt immer besser
+      leitet.</p>
+    </details>
+  </div>
+
+  <div class="aufgabe">
+    <p><span class="nr">A5</span> <span class="stern">★</span> Ihr sollt mit einem NTC die
+    Temperatur eines Aquariums überwachen. Beschreibt ein <b>Verfahren</b>: Was müsst ihr tun,
+    bevor ihr die erste Temperatur ablesen könnt? Nennt außerdem eine Schwierigkeit, die euch
+    die Kennlinie aus Phase 4 vorhersagt.</p>
+    <textarea id="t-a5" data-label="A5 – Transfer Aquarium" style="min-height:7rem"></textarea>
+    <div class="zeichenfeld" data-zid="a5" data-titel="Skizze (freiwillig)" data-label="Skizze A5" data-hoehe="300"></div>
+    <details class="gesperrt" data-fuer="t-a5" data-min="80"><summary>Lösung A5</summary>
+      <p><b>Der Schritt, den fast alle überspringen: kalibrieren.</b> Man muss zuerst die
+      Kennlinie R(ϑ) des eigenen NTC aufnehmen – NTC in ein Wasserbad mit Thermometer, Temperatur
+      in Schritten einstellen, R messen, Wertepaare in eine Tabelle. <b>Erst danach</b> kann man aus
+      einem gemessenen Widerstand auf eine Temperatur zurückschließen.</p>
+      <p><b>Verfahren:</b> (1) kalibrieren wie oben; (2) NTC wasserdicht ins Aquarium; (3) Widerstand
+      messen; (4) über die Kalibrierkurve die Temperatur ablesen bzw. interpolieren.</p>
+      <p><b>Vorhergesagte Schwierigkeit</b> (mindestens eine davon):</p>
+      <ul>
+        <li><b>Die Kurve ist nicht linear.</b> Zwischen zwei Tabellenwerten darf man nicht einfach
+        geradlinig interpolieren, ohne einen Fehler zu machen.</li>
+        <li><b>Die Empfindlichkeit ist ungleich verteilt.</b> Im interessanten Aquarienbereich um
+        25 °C ändert sich R stark (gut ablesbar); bei 90 °C ändert sich kaum noch etwas.</li>
+        <li><b>Eigenerwärmung:</b> Fließt zum Messen zu viel Strom durch den NTC, heizt er sich
+        selbst auf und zeigt zu warm an. Der Messstrom muss klein bleiben.</li>
+      </ul>
+      <p><b>Bewertung:</b> Wer nur „NTC reinhängen und Widerstand messen" schreibt, hat das
+      Kalibrieren übersehen – das ist der eigentliche Prüfstein dieser Aufgabe.</p>
+    </details>
+  </div>
+
+  <div class="lehrer"><h4>Differenzierung &amp; Bewertung</h4>
+  <p><b>Minimum für alle:</b> A1 und A2 vollständig, A3 wenigstens mit dem Widerstandswert 131 Ω
+  und dem Satz „die Rechnung setzt R als konstant voraus". A3 ist die Aufgabe, an der das
+  Stundenziel gemessen wird.</p>
+  <p><b>A4/A5</b> nur für Schnelle; A5 ist die Transferaufgabe, deren Prüfstein das <b>Kalibrieren</b>
+  ist – ein Schritt, den Anfänger fast immer überspringen.</p>
+  <p><b>Bewertungsvorschlag Exit-Ticket:</b> „Ziel erreicht" heißt, dass in Frage 1 das Wort
+  <i>Temperatur</i> (nicht „Spannung") als Ursache auftaucht und in Frage 2 die Gegenrichtung mit
+  <i>mehr Ladungsträger</i> begründet wird. Fehlt in Frage 1 die Temperatur, ist die Fehlvorstellung
+  „R hängt von U ab" noch aktiv.</p></div>
+</section>
+
+<!-- ================= PHASE 8: QUIZ ================= -->
+<section class="phase" data-titel="Quiz" data-min="7">
+  <h2>8 · Quiz: sitzt es?</h2>
+  <p class="zeitnote">7 Minuten · 8 Fragen, sofortige Rückmeldung</p>
+  <div id="quiz"></div>
+  <div class="karte blau" id="quiz-ergebnis" style="display:none">
+    <h4>Ergebnis</h4>
+    <p><span class="punkte" id="quiz-punkte">0 / 8</span> <span id="quiz-text"></span></p>
+  </div>
+  <div class="lehrer"><h4>Diagnose</h4>
+  <p><b>Die tragenden Fragen sind 3, 5 und 6.</b> Frage 3 prüft, ob R = U/I fälschlich für
+  „ungültig" gehalten wird. Frage 5 und 6 prüfen die Gegenläufigkeit – wer sie nur auswendig
+  gelernt hat, scheitert an Frage 6, weil dort nach der <i>Begründung</i> gefragt wird.</p>
+  <p>Fragen 7 und 8 sind Transfer auf nicht behandelte Fälle (Heizdraht, PTC). Wer die schafft,
+  hat das Prinzip und nicht die Beispiele gelernt.</p>
+  <p><b>In der Auswertungsdatei</b> sehen Sie, welche Frage die Klasse am häufigsten falsch hatte –
+  das ist der Einstieg der nächsten Stunde.</p></div>
+</section>
+
+<!-- ================= PHASE 9: EXIT-TICKET & ABGABE ================= -->
+<section class="phase" data-titel="Abschluss" data-min="5">
+  <h2>9 · Exit-Ticket &amp; Abgabe</h2>
+  <p class="zeitnote">5 Minuten</p>
+
+  <div class="karte merk">
+    <h4>Zwei Sätze, dann ist Schluss</h4>
+    <p><b>1.</b> Warum <b>steigt</b> der Widerstand eines Glühlämpchens, wenn man die Spannung erhöht?</p>
+    <textarea id="t-exit1" data-label="Exit-Ticket 1" placeholder="Weil …"></textarea>
+    <p style="margin-top:.8rem"><b>2.</b> Warum <b>sinkt</b> der Widerstand eines NTC beim Erwärmen –
+    also genau umgekehrt, obwohl in beiden Fällen die Gitteratome stärker schwingen?</p>
+    <textarea id="t-exit2" data-label="Exit-Ticket 2" placeholder="Weil …"></textarea>
+  </div>
+
+  <div class="karte">
+    <h4>Und was war unklar?</h4>
+    <textarea id="t-unklar" data-label="Offene Frage" placeholder="Eine Frage, die offen geblieben ist (darf leer bleiben)"></textarea>
+  </div>
+
+  <div class="karte blau">
+    <h4>Abgabe</h4>
+    <div class="zwei">
+      <div><label class="reg">Namen (beide, wenn zu zweit gearbeitet):</label>
+        <input id="i-name" style="width:100%;font:inherit;padding:.5rem;border:1px solid var(--linie);border-radius:8px;background:#fffde7" placeholder="Vorname Nachname, Vorname Nachname"></div>
+      <div><label class="reg">Klasse:</label>
+        <input id="i-klasse" style="width:100%;font:inherit;padding:.5rem;border:1px solid var(--linie);border-radius:8px;background:#fffde7" placeholder="z. B. 10b"></div>
+    </div>
+
+    <p style="margin:.9rem 0 .2rem"><b>Weg 1 – der schnelle: Ergebnis-Code</b></p>
+    <p style="font-size:.9rem;color:#4a5560;margin-top:0">Ein kurzer Textblock mit euren Antworten,
+    Zahlen und dem Quizergebnis. Er passt in jede Mail und in jeden Chat – kein Anhang nötig.</p>
+    <p><button class="knopf voll" id="k-token">Ergebnis-Code erzeugen</button>
+       <button class="knopf" id="k-token-kopieren">Code kopieren</button>
+       <button class="knopf" id="k-token-mail">Code per Mail</button></p>
+    <textarea id="tokenfeld" readonly placeholder="Hier erscheint euer Ergebnis-Code."></textarea>
+    <p class="videohinweis" id="token-hinweis">Der Code enthält eure Auswahlen, Messwerte und das
+    Exit-Ticket – keine Zeichnungen und keine langen Texte. Für die braucht es Weg 2.</p>
+
+    <p style="margin:1.2rem 0 .2rem"><b>Weg 2 – die vollständige Fassung</b></p>
+    <ol style="margin-top:.2rem">
+      <li><b>Protokoll erzeugen:</b> <button class="knopf voll" id="k-protokoll">Protokoll speichern</button><br>
+        <span style="font-size:.88rem;color:#4a5560">Eine Datei mit allen Antworten, Zeichnungen und Zeitstempeln. Landet in „Downloads" bzw. in der Dateien-App.</span></li>
+      <li><b>Verschicken:</b> <button class="knopf voll" id="k-teilen">Senden / Teilen</button><br>
+        <span style="font-size:.88rem;color:#4a5560">Öffnet den Teilen-Dialog → <b>Mail</b> wählen → die Datei ist als Anhang dabei. Empfänger:
+        <b id="mailadresse">physik@beispielschule.de</b> <button class="knopf klein" id="k-adresse">Adresse kopieren</button></span></li>
+      <li><b>Kontrollieren:</b> Steht euer Name in der Mail? Ist der Anhang dabei? Dann senden.</li>
+    </ol>
+
+    <p style="margin-top:.7rem">
+      <button class="knopf" id="k-json">Rohdaten als JSON</button>
+      <button class="knopf" id="k-mail">Nur Text per Mail (ohne Zeichnungen)</button>
+      <button class="knopf" id="k-kopieren">Text kopieren</button>
+    </p>
+    <p class="videohinweis" id="mail-hinweis">Wenn „Senden / Teilen" nicht funktioniert: Protokoll
+    speichern, dann selbst eine Mail an <b>physik@beispielschule.de</b> schreiben und die Datei anhängen.</p>
+  </div>
+
+  <p>
+    <button class="knopf" id="k-zusammenfassung">Ergebnisse am Bildschirm ansehen</button>
+    <button class="knopf" id="k-drucken">Drucken / als PDF speichern</button>
+  </p>
+  <div id="ausgabe"></div>
+
+  <div class="lehrer"><h4>Abschluss</h4>
+  <p><b>Empfohlener Weg im Unterricht:</b> Weg 1 für alle – die Codes in eine Sammelmail, einen
+  Chat oder ein geteiltes Dokument. Sie fügen den gesamten Textwust dann in die Datei
+  <b>kennlinien-auswertung.html</b> ein und haben in 30 Sekunden die Klassenübersicht. Weg 2 nur,
+  wenn Sie die Zeichnungen zu A1 sehen wollen.</p>
+  <p><b>Hausaufgabe:</b> A4 und A5 für alle, die sie nicht geschafft haben. <b>Anschluss:</b> NTC als
+  Sensor im Spannungsteiler.</p></div>
+</section>
+
+<!-- ================= LEHRERBLATT ================= -->
+<section class="phase" data-titel="Lehrerblatt" data-min="0">
+  <h2>Lehrerblatt – alles auf einen Blick</h2>
+  <p class="zeitnote">Diese Phase überspringen die Schüler; sie ist für Sie.</p>
+
+  <div class="karte blau"><h4>Was Sie tun müssen</h4><ol>
+    <li>Die Datei <b>kennlinien-stunde.html</b> an die Klasse verteilen (Mail, AirDrop, Lernplattform).
+    Sie läuft offline, ohne Login, ohne Server.</li>
+    <li>Vor dem ersten Einsatz <b>die Mailadresse ändern</b>: In der Datei steht an drei Stellen
+    <code>physik@beispielschule.de</code> – einmal suchen und ersetzen genügt.</li>
+    <li>Am Ende die Ergebnis-Codes einsammeln und in <b>kennlinien-auswertung.html</b> einfügen.</li>
+  </ol></div>
+
+  <h3>Zeitraster</h3>
+  <table>
+    <tr><th>Phase</th><th>Min</th><th>Inhalt</th><th>ersetzt</th></tr>
+    <tr><td>0 Start</td><td>2</td><td>Frage, Lernziele, Spielregeln</td><td>–</td></tr>
+    <tr><td>1 Einstieg</td><td>6</td><td>Prognose bei 2 V vs. 12 V</td><td>Demo-Messung</td></tr>
+    <tr><td>2 Messplatz</td><td>12</td><td>Kennlinien Draht/Lämpchen</td><td>Schülerversuch Kennlinie</td></tr>
+    <tr><td>3 Beleg</td><td>7</td><td>Einschaltstrom</td><td>Oszilloskop-Demo</td></tr>
+    <tr><td>4 Messreihe</td><td>15</td><td>NTC im Wasserbad, Diagramm</td><td>Wasserbad-Versuch</td></tr>
+    <tr><td>5 Gegenläufig</td><td>10</td><td>zwei Wirkungen</td><td>Lehrervortrag</td></tr>
+    <tr><td>6 Merksatz</td><td>7</td><td>Sicherung, Vertiefung ★</td><td>Tafelanschrieb</td></tr>
+    <tr><td>7 Aufgaben</td><td>18</td><td>A1–A5 gestuft</td><td>Buchaufgaben</td></tr>
+    <tr><td>8 Quiz</td><td>7</td><td>8 Fragen</td><td>mündliche Abfrage</td></tr>
+    <tr><td>9 Abschluss</td><td>5</td><td>Exit-Ticket, Abgabe</td><td>–</td></tr>
+    <tr><td><b>Summe</b></td><td><b>89</b></td><td colspan="2">plus Puffer in einer 90-Minuten-Doppelstunde</td></tr>
+  </table>
+
+  <h3>Wenn die Zeit knapp wird</h3>
+  <ul>
+    <li><b>45-Minuten-Fassung:</b> Phasen 0, 1, 2, 6, 8, 9. Die Messreihe (4) und die
+    Gegenläufigkeit (5) entfallen; der Merksatz trägt dann nur die ersten beiden Fälle.</li>
+    <li>Erste Streichung bei Zeitnot in der Doppelstunde: <b>Phase 3</b> (Einschaltstrom) – schön,
+    aber nicht tragend. Danach A4/A5 als Hausaufgabe.</li>
+    <li><b>Nicht streichen:</b> Phase 5. Ohne sie bleibt die Gegenläufigkeit Auswendiglernstoff.</li>
+  </ul>
+
+  <h3>Womit man rechnen muss</h3>
+  <ul>
+    <li><b>„Der Widerstand hängt von der Spannung ab."</b> Häufigste Fehlvorstellung. Gegenmittel:
+    Die Spannung festhalten und die Wendel gedanklich abkühlen lassen – R ändert sich, U nicht.</li>
+    <li><b>„Bei krummer Kennlinie gilt R = U/I nicht mehr."</b> Doch, sie gilt immer – nur ist der
+    Wert nicht auf andere Betriebspunkte übertragbar. Frage 3 im Quiz prüft genau das.</li>
+    <li><b>„R ist umgekehrt proportional zur Temperatur."</b> Kommt in Phase 4 fast sicher.
+    Gegenprobe: ϑ · R für die erste und letzte Spalte ausrechnen (114,8 gegen 44).</li>
+    <li><b>„Konstantan ist kein Metall."</b> Nebenwirkung vieler Schulbuchformulierungen – siehe
+    Vertiefungskasten in Phase 6.</li>
+    <li><b>„Warum liegt die Lämpchen-Kurve ganz links über der Geraden?"</b> Kommt in jeder
+    aufmerksamen Klasse, weil man es im Diagramm sieht: Unterhalb von rund 1,9 V schneiden sich
+    die beiden Kennlinien. Die Antwort ist richtig und schön – die <i>kalte</i> Wendel hat nur
+    12 Ω und ist damit <b>niederohmiger</b> als der 60-Ω-Draht; erst das Aufheizen macht sie
+    hochohmig. Ehrlich dazusagen: Genau in diesem Bereich ist unser Modell nur qualitativ
+    richtig, weil dort real die Wärmeleitung über die Zuleitungen überwiegt und nicht die
+    Strahlung. Der Schnittpunkt existiert, seine genaue Lage ist Modellartefakt.</li>
+  </ul>
+
+  <h3>Technik und Grenzen – ehrlich</h3>
+  <ul>
+    <li><b>Geprüft:</b> Das physikalische Modell ist numerisch nachgerechnet (Monotonie über den
+    ganzen Bereich, Warm/Kalt-Verhältnis 10,9, Wendeltemperatur 2499 K unter dem Schmelzpunkt,
+    NTC-Faktor 12,9 über 80 K). Die Datei wurde headless im Browser getestet: Phasenrouting,
+    Lösungssperren vor und nach dem Ausfüllen, Zeichenfelder, Protokoll, Token-Erzeugung.</li>
+    <li><b>Nicht geprüft:</b> Verhalten auf echten Schul-iPads (Teilen-Dialog, Dateien-App,
+    Mail-App), Darstellung auf sehr kleinen Displays, das Verhalten in verwalteten Browsern mit
+    gesperrtem <code>localStorage</code>. Der Zwischenspeicher ist in try/catch gekapselt – die
+    Seite funktioniert auch ohne ihn, verliert dann aber die Wiederaufnahme.</li>
+    <li><b>Modellgrenzen:</b> Die Lämpchenkennlinie ist unter etwa 1,5 V nur qualitativ richtig,
+    weil dort real die Wärmeleitung über die Zuleitungen überwiegt und nicht die Strahlung. Die
+    Anstiegszeit von 0,1 s in Phase 3 ist ein Literaturwert, kein Modellergebnis.</li>
+    <li><b>Zum Protokoll:</b> Es ist clientseitig und damit manipulations<i>erschwerend</i>, nicht
+    manipulationssicher. Wer will, kann die Datei bearbeiten. Als Diagnoseinstrument taugt es,
+    als Prüfungsleistung nicht.</li>
+    <li><b>Datenschutz:</b> Die Datei sendet nichts. Es gibt keinen Server, keine Analyse, kein
+    Tracking. Alles bleibt auf dem Gerät, bis die Schüler selbst etwas verschicken – Sie sind
+    Verantwortlicher, es entsteht keine Auftragsverarbeitung.</li>
+  </ul>
+</section>
+
+</main>
+
+<div class="nav">
+  <button class="knopf" id="zurueck">‹ Zurück</button>
+  <div class="mitte" id="navinfo"></div>
+  <button class="knopf voll" id="weiter">Weiter ›</button>
+</div>
+
+<script>
+"use strict";
+/* ---------- 1 Phasensteuerung ---------- */
+const phasen = Array.from(document.querySelectorAll("section.phase"));
+const pillen = document.getElementById("pillen");
+let aktuell = 0;
+let besucht = new Set([0]);
+
+phasen.forEach((p, i) => {
+  const b = document.createElement("button");
+  b.className = "pille";
+  b.textContent = (i < phasen.length - 1 ? i + " " : "") + p.dataset.titel;
+  b.addEventListener("click", () => zeige(i));
+  pillen.appendChild(b);
+});
+
+function zeige(i) {
+  if (i < 0 || i >= phasen.length) return;
+  phasen[aktuell].classList.remove("aktiv");
+  aktuell = i;
+  besucht.add(i);
+  phasen[aktuell].classList.add("aktiv");
+  Array.from(pillen.children).forEach((b, k) => {
+    b.classList.toggle("aktiv", k === i);
+    b.classList.toggle("fertig", k !== i && besucht.has(k));
+  });
+  document.getElementById("balken").style.width =
+    Math.round((i / (phasen.length - 2)) * 100) + "%";
+  document.getElementById("navinfo").textContent =
+    (i === phasen.length - 1) ? "Lehrerblatt (nicht für Schüler)"
+      : "Phase " + i + " von " + (phasen.length - 2);
+  document.getElementById("zurueck").disabled = (i === 0);
+  const wb = document.getElementById("weiter");
+  const letzte = (i >= phasen.length - 2);
+  wb.disabled = letzte;
+  wb.textContent = letzte ? "Fertig" : "Weiter ›";
+  starteUhr(parseInt(phasen[i].dataset.min, 10) || 0);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.getElementById("weiter").addEventListener("click", () => zeige(aktuell + 1));
+document.getElementById("zurueck").addEventListener("click", () => zeige(aktuell - 1));
+
+/* ---------- 2 Uhr ---------- */
+let rest = 0, laufend = true, ticker = null;
+const uhrEl = document.getElementById("uhr");
+function starteUhr(min) {
+  clearInterval(ticker);
+  if (!min) { uhrEl.textContent = "--:--"; uhrEl.classList.remove("knapp"); return; }
+  rest = min * 60; laufend = true;
+  document.getElementById("uhrKnopf").textContent = "Pause";
+  malUhr();
+  ticker = setInterval(() => {
+    if (!laufend) return;
+    if (rest > 0) rest--;
+    malUhr();
+  }, 1000);
+}
+function malUhr() {
+  const m = Math.floor(rest / 60), s = rest % 60;
+  uhrEl.textContent = m + ":" + String(s).padStart(2, "0");
+  uhrEl.classList.toggle("knapp", rest <= 60);
+}
+document.getElementById("uhrKnopf").addEventListener("click", (e) => {
+  laufend = !laufend;
+  e.target.textContent = laufend ? "Pause" : "Weiter";
+});
+
+/* ---------- 3 Lehrer-Ansicht ---------- */
+document.getElementById("lehrerKnopf").addEventListener("click", () => {
+  document.body.classList.toggle("lehrermodus");
+  document.getElementById("lehrerKnopf").textContent =
+    document.body.classList.contains("lehrermodus") ? "Lehrer-Ansicht aus" : "Lehrer-Ansicht";
+});
+
+/* ---------- 4 Multiple-Choice-Baustein ---------- */
+const tokenWahl = {};          // merkt sich zusätzlich den Index – für den Ergebnis-Code
+function mc(ziel, rueckId, frage) {
+  const box = document.getElementById(ziel);
+  const rb = document.getElementById(rueckId);
+  frage.optionen.forEach((o, i) => {
+    const b = document.createElement("button");
+    b.textContent = o.text;
+    b.addEventListener("click", () => {
+      Array.from(box.children).forEach(x => x.classList.remove("richtig", "falsch"));
+      b.classList.add(o.richtig ? "richtig" : "falsch");
+      rb.className = "rueck zeig " + (o.richtig ? "gut" : "schlecht");
+      rb.innerHTML = (o.richtig ? "<b>Richtig.</b> " : "<b>Nicht ganz.</b> ") + o.hinweis;
+      tokenWahl[ziel] = i;
+      antworten[ziel] = o.text + (o.richtig ? "  [richtig]" : "  [falsch]");
+    });
+    box.appendChild(b);
+  });
+}
+const protokollEintraege = [];
+let exportiert = false;
+const antwortenRoh = {};
+const antworten = new Proxy(antwortenRoh, {
+  set(ziel, schluessel, wert) {
+    const alt = ziel[schluessel];
+    ziel[schluessel] = wert;
+    if (alt !== wert) protokolliere("auswahl", schluessel, wert);
+    return true;
+  }
+});
+
+/* ---------- Multiple-Choice-Blöcke dieser Stunde ---------- */
+mc("mc-prognose", "rueck-prognose", {
+  optionen: [
+    { text: "Beide zeigen wieder fast denselben Widerstand – er ist ja eine Eigenschaft des Bauteils.",
+      richtig: false,
+      hinweis: "Das ist die naheliegende Annahme – und genau die, die diese Stunde erschüttert. Ein Widerstand ist keine feste Eigenschaft, sondern gilt für einen Betriebspunkt. Probiert es gleich am Messplatz aus." },
+    { text: "Der Draht bleibt bei 60 Ω, das Lämpchen kommt auf über 130 Ω.",
+      richtig: true,
+      hinweis: "Genau so ist es – und der Grund ist nicht die Spannung selbst, sondern die Wärme, die der Strom in der Wendel erzeugt. Am Messplatz seht ihr die Temperatur mitlaufen." },
+    { text: "Beim Lämpchen sinkt der Widerstand, weil mehr Strom hindurchfließt.",
+      richtig: false,
+      hinweis: "Die Richtung stimmt nicht. Es gibt tatsächlich Bauteile, bei denen der Widerstand mit der Wärme sinkt – ihr trefft eines in Phase 4. Ein Metall gehört aber nicht dazu." },
+    { text: "Beide Widerstände steigen, weil die Spannung sechsmal so groß ist.",
+      richtig: false,
+      hinweis: "Vorsicht: Der Widerstand hängt nicht unmittelbar von der Spannung ab. Sonst müsste auch der Draht reagieren – er tut es nicht. Es muss also am Bauteil liegen, nicht an der Spannung." }
+  ]
+});
+mc("mc-check", "rueck-check", {
+  optionen: [
+    { text: "Nichts Sicheres – vielleicht ist es bei 6 V ganz anders.",
+      richtig: false,
+      hinweis: "Zu vorsichtig. Zwei übereinstimmende Werte über einen Faktor 3 hinweg sind ein starker Hinweis. Sicher wäre man erst mit der ganzen Kennlinie – aber „nichts Sicheres“ ist zu wenig." },
+    { text: "Das Bauteil verhält sich in diesem Bereich wie ein ohmscher Leiter.",
+      richtig: true,
+      hinweis: "Richtig – und beachtet die Einschränkung „in diesem Bereich“. Genau so vorsichtig muss man formulieren: geprüft ist, was gemessen wurde." },
+    { text: "Das Bauteil hat einen Widerstand von 50 Ω – für alle Spannungen, auch für 100 V.",
+      richtig: false,
+      hinweis: "Das geht zu weit. Bei 100 V könnte sich das Bauteil erwärmen und aus dem ohmschen Bereich herauslaufen. Jede Kennlinie gilt nur so weit, wie man gemessen hat." },
+    { text: "R = U/I gilt hier, weil die Kennlinie gerade ist – bei krummen Kennlinien gilt die Formel nicht.",
+      richtig: false,
+      hinweis: "Die häufigste Verwechslung. R = U/I gilt <b>immer</b>, auch bei krummen Kennlinien – dann eben mit einem anderen Wert für jeden Punkt. Gerade ist die Kennlinie, wenn dabei stets <i>derselbe</i> Wert herauskommt." }
+  ]
+});
+
+/* ============================================================
+   Physikalisches Modell – identisch mit bau/modell_pruefen.py
+   Dort numerisch geprüft: Monotonie, Größenordnungen, Randverhalten.
+   ============================================================ */
+const R_KONSTANTAN = 60.0;         // Ω
+const R_KALT = 12.0;               // Ω bei 20 °C
+const ALPHA_W = 4.5e-3;            // 1/K
+const T0 = 293.15;                 // K
+const SIGMA = 5.670374419e-8;
+const EPS = 0.35;
+const A_FLAECHE = 1.42e-6;         // m²
+const R25 = 4700.0;                // Ω
+const B_NTC = 3500.0;              // K
+
+function rLampeBeiT(T) { return R_KALT * (1 + ALPHA_W * (T - T0)); }
+
+/* Leistungsbilanz U²/R(T) = εσA(T⁴−T₀⁴), nach T aufgelöst (Bisektion). */
+function lampe(u) {
+  if (u <= 1e-9) return { T: T0, R: R_KALT, I: 0 };
+  const rest = T => u * u / rLampeBeiT(T) - EPS * SIGMA * A_FLAECHE * (Math.pow(T, 4) - Math.pow(T0, 4));
+  let lo = T0, hi = 4000;
+  if (rest(hi) > 0) return { T: hi, R: rLampeBeiT(hi), I: u / rLampeBeiT(hi) };
+  for (let k = 0; k < 90; k++) {
+    const m = 0.5 * (lo + hi);
+    if (rest(m) > 0) lo = m; else hi = m;
+  }
+  const T = 0.5 * (lo + hi), R = rLampeBeiT(T);
+  return { T: T, R: R, I: u / R };
+}
+function draht(u) { return { R: R_KONSTANTAN, I: u / R_KONSTANTAN }; }
+function rNtc(thetaC) {
+  const T = thetaC + 273.15;
+  return R25 * Math.exp(B_NTC * (1 / T - 1 / 298.15));
+}
+function komma(x, n) { return x.toFixed(n).replace(".", ","); }
+
+/* ---------- Interaktiver Kern: virtueller Messplatz ---------- */
+let bauteil = "draht";
+(function modellKern() {
+  const cv = document.getElementById("c-modell");
+  if (!cv) return;
+  const ctx = cv.getContext("2d");
+  const L = 78, R = 862, T = 26, B = 318;   // Diagrammrahmen
+  const UMAX = 12, IMAX = 220;              // Achsen: V und mA
+  const px = u => L + u / UMAX * (R - L);
+  const py = i => B - i / IMAX * (B - T);
+  let uWert = 2.0;
+
+  function achsen() {
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.strokeStyle = "#eef2f5"; ctx.lineWidth = 1;
+    for (let u = 0; u <= UMAX; u += 1) {
+      ctx.beginPath(); ctx.moveTo(px(u), T); ctx.lineTo(px(u), B); ctx.stroke();
+    }
+    for (let i = 0; i <= IMAX; i += 20) {
+      ctx.beginPath(); ctx.moveTo(L, py(i)); ctx.lineTo(R, py(i)); ctx.stroke();
+    }
+    ctx.strokeStyle = "#14202a"; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, B); ctx.lineTo(R, B); ctx.stroke();
+    ctx.fillStyle = "#14202a"; ctx.font = "13px sans-serif"; ctx.textAlign = "center";
+    for (let u = 0; u <= UMAX; u += 2) ctx.fillText(String(u), px(u), B + 19);
+    ctx.textAlign = "right";
+    for (let i = 0; i <= IMAX; i += 40) ctx.fillText(String(i), L - 7, py(i) + 4);
+    ctx.textAlign = "center";
+    ctx.font = "14px sans-serif";
+    ctx.fillText("Spannung U in V", (L + R) / 2, B + 40);
+    ctx.save(); ctx.translate(24, (T + B) / 2); ctx.rotate(-Math.PI / 2);
+    ctx.fillText("Stromstärke I in mA", 0, 0); ctx.restore();
+  }
+
+  function kurve(fn, farbe) {
+    ctx.strokeStyle = farbe; ctx.lineWidth = 3; ctx.beginPath();
+    for (let k = 0; k <= 240; k++) {
+      const u = k / 240 * UMAX, i = fn(u).I * 1000;
+      if (k === 0) ctx.moveTo(px(u), py(i)); else ctx.lineTo(px(u), py(i));
+    }
+    ctx.stroke();
+  }
+
+  function marke(fn, farbe) {
+    const i = fn(uWert).I * 1000;
+    ctx.fillStyle = farbe;
+    ctx.beginPath(); ctx.arc(px(uWert), py(i), 6.5, 0, 2 * Math.PI); ctx.fill();
+    ctx.strokeStyle = farbe; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(px(uWert), py(i)); ctx.lineTo(px(uWert), B); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px(uWert), py(i)); ctx.lineTo(L, py(i)); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function beschriftung(text, farbe, y) {
+    ctx.fillStyle = farbe; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "left";
+    ctx.fillText(text, L + 14, y);
+  }
+
+  function mal() {
+    achsen();
+    const zeigeDraht = (bauteil === "draht" || bauteil === "beide");
+    const zeigeLampe = (bauteil === "lampe" || bauteil === "beide");
+    if (zeigeDraht) { kurve(draht, "#1565c0"); beschriftung("Konstantandraht (60 Ω)", "#1565c0", T + 22); }
+    if (zeigeLampe) { kurve(u => lampe(u), "#c62828"); beschriftung("Glühlämpchen", "#c62828", T + (zeigeDraht ? 42 : 22)); }
+    if (zeigeDraht) marke(draht, "#1565c0");
+    if (zeigeLampe) marke(u => lampe(u), "#c62828");
+
+    /* Anzeigen */
+    document.getElementById("a-u").textContent = komma(uWert, 2) + " V";
+    const tagT = document.getElementById("tag-temp");
+    if (bauteil === "beide") {
+      const d = draht(uWert), l = lampe(uWert);
+      document.getElementById("a-i").textContent =
+        "Draht " + komma(d.I * 1000, 1) + " mA · Lampe " + komma(l.I * 1000, 1) + " mA";
+      document.getElementById("a-r").textContent =
+        "Draht " + komma(d.R, 1) + " Ω · Lampe " + komma(l.R, 1) + " Ω";
+      document.getElementById("a-t").textContent = komma(l.T, 0) + " K (Lampe)";
+      tagT.style.display = "";
+    } else if (bauteil === "draht") {
+      const d = draht(uWert);
+      document.getElementById("a-i").textContent = komma(d.I * 1000, 1) + " mA";
+      document.getElementById("a-r").textContent = komma(d.R, 1) + " Ω";
+      tagT.style.display = "none";
+    } else {
+      const l = lampe(uWert);
+      document.getElementById("a-i").textContent = komma(l.I * 1000, 1) + " mA";
+      document.getElementById("a-r").textContent = komma(l.R, 1) + " Ω";
+      document.getElementById("a-t").textContent = komma(l.T, 0) + " K";
+      tagT.style.display = "";
+    }
+  }
+
+  document.getElementById("r-par").addEventListener("input", e => {
+    uWert = (+e.target.value) / 10;
+    document.getElementById("l-par").textContent = komma(uWert, 1);
+    mal();
+  });
+  document.querySelectorAll("#bauteilwahl button").forEach(b => {
+    b.addEventListener("click", () => {
+      document.querySelectorAll("#bauteilwahl button").forEach(x => x.classList.remove("an"));
+      b.classList.add("an");
+      bauteil = b.dataset.bt;
+      antworten["bauteilwahl"] = "Messplatz umgeschaltet auf: " + b.textContent;
+      mal();
+    });
+  });
+  mal();
+})();
+
+/* ---------- Wasserbad mit NTC ---------- */
+(function wasserbad() {
+  const cv = document.getElementById("c-bad");
+  if (!cv) return;
+  const ctx = cv.getContext("2d");
+  let theta = 20;
+
+  function mal() {
+    const R = rNtc(theta);
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+    /* Becherglas */
+    const bx = 60, by = 28, bw = 250, bh = 150;
+    const anteil = (theta - 20) / 80;
+    ctx.fillStyle = "rgb(" + Math.round(190 + 60 * anteil) + "," + Math.round(225 - 70 * anteil) + "," + Math.round(245 - 90 * anteil) + ")";
+    ctx.fillRect(bx, by + 26, bw, bh - 26);
+    ctx.strokeStyle = "#55636e"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx, by + bh); ctx.lineTo(bx + bw, by + bh); ctx.lineTo(bx + bw, by); ctx.stroke();
+    /* Blasen bei hoher Temperatur */
+    if (theta > 70) {
+      ctx.fillStyle = "rgba(255,255,255,.75)";
+      for (let k = 0; k < 14; k++) {
+        const r = 2 + ((k * 37) % 5);
+        ctx.beginPath();
+        ctx.arc(bx + 20 + ((k * 53) % (bw - 40)), by + 60 + ((k * 29) % (bh - 80)), r, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+    }
+    /* NTC im Bad */
+    ctx.strokeStyle = "#1a2229"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(bx + 125, by - 10); ctx.lineTo(bx + 125, by + 74); ctx.stroke();
+    ctx.fillStyle = "#37474f";
+    ctx.beginPath(); ctx.ellipse(bx + 125, by + 84, 13, 16, 0, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("NTC", bx + 125, by + 88);
+    /* Thermometer */
+    ctx.fillStyle = "#14202a"; ctx.font = "14px sans-serif"; ctx.textAlign = "left";
+    ctx.fillText("Wasserbad", bx, by - 10);
+    /* Displays */
+    function display(x, y, text, breit) {
+      ctx.fillStyle = "#101418"; ctx.fillRect(x, y, breit, 44);
+      ctx.strokeStyle = "#2b3238"; ctx.lineWidth = 3; ctx.strokeRect(x, y, breit, 44);
+      ctx.fillStyle = "#7dff9b"; ctx.font = "bold 24px ui-monospace, monospace"; ctx.textAlign = "right";
+      ctx.fillText(text, x + breit - 12, y + 31);
+    }
+    ctx.fillStyle = "#4a5560"; ctx.font = "13px sans-serif"; ctx.textAlign = "left";
+    ctx.fillText("Temperatur ϑ", 380, 52);
+    display(380, 58, komma(theta, 0) + " °C", 200);
+    ctx.fillStyle = "#4a5560"; ctx.fillText("Widerstand R des NTC", 380, 128);
+    display(380, 134, komma(R / 1000, 2) + " kΩ", 200);
+
+    document.getElementById("a-theta").textContent = komma(theta, 0) + " °C";
+    document.getElementById("a-rntc").textContent = komma(R / 1000, 2) + " kΩ";
+  }
+  document.getElementById("r-theta").addEventListener("input", e => {
+    theta = +e.target.value;
+    document.getElementById("l-theta").textContent = theta;
+    mal();
+  });
+  mal();
+})();
+
+/* ---------- Messreihe prüfen und zeichnen ---------- */
+let messRichtig = 0;
+document.getElementById("k-pruefe-mess").addEventListener("click", () => {
+  let gut = 0, ges = 0;
+  const punkte = [];
+  const thetas = [20, 40, 60, 80, 100];
+  document.querySelectorAll("#tab-mess input").forEach((inp, k) => {
+    ges++;
+    const td = inp.parentElement;
+    const soll = parseFloat(inp.dataset.soll), tol = parseFloat(inp.dataset.tol);
+    const ist = parseFloat(String(inp.value).replace(",", "."));
+    td.classList.remove("ok", "fast");
+    if (!isNaN(ist)) {
+      punkte.push([thetas[k], ist, Math.abs(ist - soll) <= tol]);
+      if (Math.abs(ist - soll) <= tol) { td.classList.add("ok"); gut++; }
+      else if (Math.abs(ist - soll) <= 3 * tol) td.classList.add("fast");
+    }
+  });
+  messRichtig = gut;
+  const rb = document.getElementById("rueck-mess");
+  rb.className = "rueck zeig " + (gut >= ges - 1 ? "gut" : "schlecht");
+  rb.innerHTML = "<b>" + gut + " von " + ges + "</b> Werten stimmen (grün). " +
+    (gut >= ges - 1 ? "Sauber gearbeitet – das Diagramm ist unten gezeichnet."
+      : "Prüft die abweichenden Werte noch einmal: Temperatur genau einstellen und in kΩ ablesen.");
+  antworten["messreihe"] = gut + " von " + ges + " Werten korrekt";
+  zeichneDiagramm(punkte);
+});
+
+function zeichneDiagramm(punkte) {
+  const cv = document.getElementById("c-diagramm");
+  const ctx = cv.getContext("2d");
+  const L = 88, R = 862, T = 26, B = 320;
+  const XMIN = 10, XMAX = 110, YMAX = 7;         // °C und kΩ
+  const px = t => L + (t - XMIN) / (XMAX - XMIN) * (R - L);
+  const py = r => B - r / YMAX * (B - T);
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.strokeStyle = "#eef2f5"; ctx.lineWidth = 1;
+  for (let t = XMIN; t <= XMAX; t += 10) { ctx.beginPath(); ctx.moveTo(px(t), T); ctx.lineTo(px(t), B); ctx.stroke(); }
+  for (let r = 0; r <= YMAX; r += 0.5) { ctx.beginPath(); ctx.moveTo(L, py(r)); ctx.lineTo(R, py(r)); ctx.stroke(); }
+  ctx.strokeStyle = "#14202a"; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.moveTo(L, T); ctx.lineTo(L, B); ctx.lineTo(R, B); ctx.stroke();
+  ctx.fillStyle = "#14202a"; ctx.font = "13px sans-serif"; ctx.textAlign = "center";
+  for (let t = 20; t <= 100; t += 20) ctx.fillText(String(t), px(t), B + 19);
+  ctx.textAlign = "right";
+  for (let r = 0; r <= YMAX; r += 1) ctx.fillText(String(r), L - 8, py(r) + 4);
+  ctx.textAlign = "center"; ctx.font = "14px sans-serif";
+  ctx.fillText("Temperatur ϑ in °C", (L + R) / 2, B + 42);
+  ctx.save(); ctx.translate(28, (T + B) / 2); ctx.rotate(-Math.PI / 2);
+  ctx.fillText("Widerstand R in kΩ", 0, 0); ctx.restore();
+  /* Modellkurve */
+  ctx.strokeStyle = "#9aa7b2"; ctx.lineWidth = 2.4; ctx.setLineDash([7, 5]);
+  ctx.beginPath();
+  let angesetzt = false;
+  for (let k = 0; k <= 200; k++) {
+    const t = XMIN + k / 200 * (XMAX - XMIN), r = rNtc(t) / 1000;
+    if (r > YMAX) { angesetzt = false; continue; }   // oben abschneiden, nicht flachdrücken
+    if (!angesetzt) { ctx.moveTo(px(t), py(r)); angesetzt = true; } else ctx.lineTo(px(t), py(r));
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = "#7a8794"; ctx.font = "13px sans-serif"; ctx.textAlign = "left";
+  ctx.fillText("gestrichelt: Modellkurve", L + 300, T + 20);
+  /* Eigene Punkte */
+  punkte.forEach(([t, r, ok]) => {
+    if (r > YMAX) return;
+    ctx.fillStyle = ok ? "#1565c0" : "#c62828";
+    ctx.beginPath(); ctx.arc(px(t), py(r), 7, 0, 2 * Math.PI); ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
+  });
+  ctx.fillStyle = "#1565c0"; ctx.font = "bold 13px sans-serif";
+  ctx.fillText("blau: eure Werte (rot: weicht ab)", L + 300, T + 40);
+}
+
+/* ---------- Quiz ---------- */
+const fragen = [
+  { f: "Ein Bauteil zeigt bei 4 V einen Widerstand von 80 Ω und bei 8 V einen von 80 Ω. Wie nennt man es?",
+    o: ["ohmscher Leiter", "Halbleiter", "NTC", "Kaltleiter"], r: 0,
+    e: "Richtig ist „ohmscher Leiter“: derselbe Quotient U/I bei verschiedenen Spannungen. Beachtet aber: Nachgewiesen ist das nur zwischen 4 V und 8 V – bei 200 V könnte es anders aussehen." },
+  { f: "Warum steigt der Widerstand der Glühwendel, wenn man die Spannung erhöht?",
+    o: ["Weil die Spannung den Widerstand direkt vergrößert.",
+        "Weil der Strom die Wendel aufheizt und die Gitteratome dann stärker schwingen.",
+        "Weil bei höherer Spannung weniger Elektronen vorhanden sind.",
+        "Weil das Glas der Lampe wärmer wird."], r: 1,
+    e: "Die Ursache ist die Temperatur, nicht die Spannung. Die Spannung ist nur der Anfang der Kette: mehr Spannung → mehr Strom → mehr Leistung → heißere Wendel → mehr Gitterschwingungen → größerer Widerstand." },
+  { f: "Die Kennlinie eines Bauteils ist deutlich gekrümmt. Was gilt dann für R = U/I?",
+    o: ["Die Formel gilt nicht mehr, man braucht eine andere.",
+        "Die Formel gilt weiterhin, liefert aber für jeden Punkt einen anderen Wert.",
+        "Die Formel gilt nur noch für kleine Spannungen.",
+        "Die Formel gilt nur für den Mittelwert der Kennlinie."], r: 1,
+    e: "R = U/I ist eine Definition und gilt immer. Was bei krummer Kennlinie verloren geht, ist nicht die Formel, sondern die Übertragbarkeit: Der Wert gehört zu genau diesem Betriebspunkt." },
+  { f: "Beim Einschalten fließt durch ein Glühlämpchen kurzzeitig ein Vielfaches des Betriebsstroms. Warum?",
+    o: ["Weil der Schalter im ersten Moment einen Funken erzeugt.",
+        "Weil die Spannung beim Einschalten kurz höher ist.",
+        "Weil die Wendel noch kalt und deshalb niederohmig ist.",
+        "Weil sich der Strom erst aufbauen muss."], r: 2,
+    e: "Die kalte Wendel hat rund 12 Ω statt 131 Ω, also fließt kurz etwa das Elffache. Deshalb sterben Glühlampen fast immer im Moment des Einschaltens." },
+  { f: "Der Widerstand eines NTC sinkt beim Erwärmen. Welche Wirkung gewinnt dabei?",
+    o: ["Die Gitterschwingungen nehmen ab.",
+        "Es werden zusätzliche Ladungsträger frei.",
+        "Das Material dehnt sich aus und wird dadurch dicker.",
+        "Die Elektronen werden schneller."], r: 1,
+    e: "Wärme löst im Halbleiter Elektronen aus ihren Bindungen – die Zahl der Ladungsträger steigt exponentiell. Die Gitterschwingungen nehmen dabei durchaus auch zu; sie verlieren nur gegen diesen Zugewinn." },
+  { f: "Warum wirkt Erwärmen bei Metall und Halbleiter entgegengesetzt, obwohl in beiden dasselbe passiert?",
+    o: ["Weil Halbleiter keine Gitterschwingungen haben.",
+        "Weil im Metall die freien Elektronen schon alle vorhanden sind und kein Nachschub möglich ist.",
+        "Weil Metalle Wärme besser leiten als Halbleiter.",
+        "Weil im Halbleiter die Atome leichter sind."], r: 1,
+    e: "Das ist der Kern der Stunde. Beide Wirkungen gibt es überall – im Metall kann die zweite nur nichts mehr ausrichten, weil das Elektronengas bereits vollständig ist. Wer schon alles hat, kann nur verlieren." },
+  { f: "Ein Heizdraht aus Eisen wird im Betrieb rotglühend. Wie verhält sich sein Widerstand gegenüber dem kalten Zustand?",
+    o: ["Er ist größer, weil Eisen ein Metall ist.",
+        "Er ist kleiner, weil er heiß ist.",
+        "Er bleibt gleich, weil Heizdrähte dafür gebaut sind.",
+        "Er wird erst größer und dann kleiner."], r: 0,
+    e: "Transfer auf einen nicht behandelten Fall: Eisen ist ein Metall, also gilt dieselbe Regel wie für Wolfram – heiß bedeutet hochohmiger. Deshalb ist auch bei Heizgeräten der Einschaltstrom größer als der Betriebsstrom." },
+  { f: "Es gibt auch PTC-Bauteile („positive temperature coefficient“). Wie verhält sich ein PTC?",
+    o: ["Sein Widerstand sinkt beim Erwärmen, wie beim NTC.",
+        "Sein Widerstand bleibt konstant.",
+        "Sein Widerstand steigt beim Erwärmen – er verhält sich also wie ein Metall.",
+        "Er leitet nur in eine Richtung."], r: 2,
+    e: "„Positiver Temperaturkoeffizient“ heißt: R steigt mit der Temperatur, wie beim Metall. Praktischer Nutzen: Ein PTC begrenzt sich selbst – wird er zu warm, drosselt sein wachsender Widerstand den Strom. Genau darum stecken PTCs als Sicherung in vielen Geräten." }
+];
+let quizPunkte = 0, quizBeantwortet = 0;
+const quizAntworten = fragen.map(() => -1);
+const quizBox = document.getElementById("quiz");
+fragen.forEach((q, i) => {
+  const d = document.createElement("div");
+  d.className = "quizfrage";
+  d.innerHTML = "<p><b>" + (i + 1) + ".</b> " + q.f + "</p>";
+  const mcb = document.createElement("div"); mcb.className = "mc";
+  const rb = document.createElement("div"); rb.className = "rueck";
+  let erledigt = false;
+  q.o.forEach((text, k) => {
+    const b = document.createElement("button");
+    b.textContent = text;
+    b.addEventListener("click", () => {
+      if (erledigt) return;
+      erledigt = true; quizBeantwortet++;
+      quizAntworten[i] = k;
+      Array.from(mcb.children).forEach((x, j) => { if (j === q.r) x.classList.add("richtig"); });
+      if (k !== q.r) b.classList.add("falsch"); else quizPunkte++;
+      rb.className = "rueck zeig " + (k === q.r ? "gut" : "schlecht");
+      rb.innerHTML = (k === q.r ? "<b>Richtig.</b> " : "<b>Falsch.</b> ") + q.e;
+      const erg = document.getElementById("quiz-ergebnis");
+      erg.style.display = "block";
+      document.getElementById("quiz-punkte").textContent = quizPunkte + " / " + fragen.length;
+      document.getElementById("quiz-text").textContent =
+        quizBeantwortet < fragen.length ? "(" + quizBeantwortet + " von " + fragen.length + " beantwortet)"
+          : quizPunkte >= 7 ? "– sehr gut, das sitzt."
+            : quizPunkte >= 5 ? "– solide. Schaut euch die falschen Erklärungen noch einmal an."
+              : "– noch wacklig. Geht zurück zu Phase 6 und lest den Merksatz.";
+      antworten["quiz"] = quizPunkte + " von " + fragen.length + " Quizfragen richtig";
+    });
+    mcb.appendChild(b);
+  });
+  d.appendChild(mcb); d.appendChild(rb); quizBox.appendChild(d);
+});
+
+/* ============================================================
+   Protokoll
+   ============================================================ */
+const PROTOKOLL_VERSION = 3;
+const SPEICHER = "kennlinien-protokoll-v3";
+const LEHRER_MAIL = "physik@beispielschule.de";
+const gestartet = new Date();
+
+function zwei(n) { return String(n).padStart(2, "0"); }
+function stempel(d) {
+  d = d || new Date();
+  return d.getFullYear() + "-" + zwei(d.getMonth() + 1) + "-" + zwei(d.getDate()) +
+    " " + zwei(d.getHours()) + ":" + zwei(d.getMinutes()) + ":" + zwei(d.getSeconds());
+}
+function protokolliere(art, feld, wert, zusatz) {
+  const e = {
+    nr: protokollEintraege.length + 1, zeit: stempel(), art: art,
+    feld: feld || "", wert: wert === undefined || wert === null ? "" : String(wert)
+  };
+  if (zusatz) e.zusatz = String(zusatz);
+  protokollEintraege.push(Object.freeze(e));
+  chipMalen();
+  speichern();
+}
+function chipMalen() {
+  const c = document.getElementById("protokollChip");
+  if (!c) return;
+  c.textContent = "Protokoll: " + protokollEintraege.length + (exportiert ? " · gesichert" : " Einträge");
+  c.classList.toggle("warn", protokollEintraege.length > 4 && !exportiert);
+}
+
+/* ---------- Zeichenfelder ---------- */
+const zeichnungen = {};
+document.querySelectorAll(".zeichenfeld").forEach(aufbauZeichnung);
+
+function aufbauZeichnung(box) {
+  const zid = box.dataset.zid;
+  const hoehe = parseInt(box.dataset.hoehe || "300", 10);
+  const z = { striche: [], farbe: "#1a2229", breite: 3, letztesLog: 0 };
+  zeichnungen[zid] = z;
+
+  const wz = document.createElement("div");
+  wz.className = "zwerkzeug";
+  const titel = document.createElement("span");
+  titel.className = "titel"; titel.textContent = box.dataset.titel || "Zeichnung";
+  wz.appendChild(titel);
+
+  function knopf(text, wirkung, gruppe) {
+    const b = document.createElement("button");
+    b.className = "knopf klein" + (gruppe ? " g-" + gruppe : "");
+    b.textContent = text;
+    b.addEventListener("click", () => {
+      if (gruppe) {
+        wz.querySelectorAll(".g-" + gruppe).forEach(x => x.classList.remove("aktivw"));
+        b.classList.add("aktivw");
+      }
+      wirkung();
+    });
+    wz.appendChild(b);
+    return b;
+  }
+  knopf("dünn", () => z.breite = 2, "b" + zid);
+  const kDick = knopf("dick", () => z.breite = 5, "b" + zid);
+  const kSchwarz = knopf("schwarz", () => z.farbe = "#1a2229", "f" + zid);
+  knopf("rot", () => z.farbe = "#c62828", "f" + zid);
+  knopf("Strich zurück", () => {
+    if (!z.striche.length) return;
+    z.striche.pop(); malen(); protokolliere("zeichnung", zid, "Strich zurückgenommen (" + z.striche.length + " Striche)");
+    sperrenPruefen();
+  });
+  knopf("alles löschen", () => {
+    if (!z.striche.length) return;
+    protokolliere("zeichnung", zid, "Zeichenfeld geleert (vorher " + z.striche.length + " Striche)");
+    z.striche = []; malen(); sperrenPruefen();
+  });
+  kDick.classList.add("aktivw"); z.breite = 5;
+  kSchwarz.classList.add("aktivw");
+  const status = document.createElement("span");
+  status.className = "zstatus"; status.textContent = "0 Striche";
+  wz.appendChild(status);
+
+  const cv = document.createElement("canvas");
+  cv.width = 1000;
+  cv.height = Math.round(hoehe * 1000 / 900);
+  box.appendChild(wz); box.appendChild(cv);
+  const ctx = cv.getContext("2d");
+  z.canvas = cv;
+
+  function malen() {
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.fillStyle = "#dde4ea";
+    for (let x = 25; x < cv.width; x += 25)
+      for (let y = 25; y < cv.height; y += 25) ctx.fillRect(x, y, 1.4, 1.4);
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    const alle = z.striche.concat(z.aktuell ? [z.aktuell] : []);
+    alle.forEach(st => {
+      ctx.strokeStyle = st.farbe; ctx.lineWidth = st.breite;
+      ctx.beginPath();
+      st.punkte.forEach((pt, i) => i ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y));
+      if (st.punkte.length === 1) { ctx.lineTo(st.punkte[0].x + .1, st.punkte[0].y + .1); }
+      ctx.stroke();
+    });
+    status.textContent = z.striche.length + (z.striche.length === 1 ? " Strich" : " Striche");
+  }
+  z.malen = malen;
+
+  function pos(e) {
+    const r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height };
+  }
+  cv.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch (x) { }
+    z.aktuell = { farbe: z.farbe, breite: z.breite, punkte: [pos(e)] };
+    malen();
+  });
+  cv.addEventListener("pointermove", e => {
+    if (!z.aktuell) return;
+    e.preventDefault();
+    const p = pos(e), letzt = z.aktuell.punkte[z.aktuell.punkte.length - 1];
+    if (Math.abs(p.x - letzt.x) + Math.abs(p.y - letzt.y) < 1.5) return;
+    z.aktuell.punkte.push(p); malen();
+  });
+  function fertig() {
+    if (!z.aktuell) return;
+    if (z.aktuell.punkte.length >= 1) z.striche.push(z.aktuell);
+    z.aktuell = null; malen(); sperrenPruefen(); speichern();
+    const jetzt = Date.now();
+    if (z.striche.length <= 1 || jetzt - z.letztesLog > 6000) {
+      z.letztesLog = jetzt;
+      protokolliere("zeichnung", zid, z.striche.length + " Striche gezeichnet");
+    }
+  }
+  cv.addEventListener("pointerup", fertig);
+  cv.addEventListener("pointercancel", fertig);
+  cv.addEventListener("pointerleave", fertig);
+  malen();
+}
+function zeichnungBild(zid) {
+  const z = zeichnungen[zid];
+  if (!z || !z.striche.length) return null;
+  return z.canvas.toDataURL("image/png");
+}
+
+/* ---------- Lösungen sperren ---------- */
+const FELDNAMEN = {};
+document.querySelectorAll("[data-label]").forEach(el => {
+  if (el.id) FELDNAMEN[el.id] = el.dataset.label;
+  if (el.dataset.zid) FELDNAMEN["zeichnung:" + el.dataset.zid] = el.dataset.label;
+});
+document.querySelectorAll(".zeichenfeld").forEach(el => {
+  if (el.dataset.zid && !FELDNAMEN["zeichnung:" + el.dataset.zid])
+    FELDNAMEN["zeichnung:" + el.dataset.zid] = el.dataset.titel || el.dataset.zid;
+});
+function feldWert(feld) {
+  if (feld.indexOf("zeichnung:") === 0) {
+    const z = zeichnungen[feld.slice(10)];
+    return z ? z.striche.length + " Striche" : "";
+  }
+  const el = document.getElementById(feld);
+  return el ? (el.value || "").trim() : "";
+}
+function feldReicht(feld, min) {
+  if (feld.indexOf("zeichnung:") === 0) {
+    const z = zeichnungen[feld.slice(10)];
+    return !!z && z.striche.length >= 3;
+  }
+  const el = document.getElementById(feld);
+  if (!el) return true;
+  const v = (el.value || "").trim();
+  return v.length >= (el.tagName === "TEXTAREA" ? (min || 40) : 1);
+}
+const sperren = [];
+document.querySelectorAll("details.gesperrt").forEach(d => {
+  const sum = d.querySelector("summary");
+  const text = sum.innerHTML;
+  const felder = (d.dataset.fuer || "").split(",").filter(x => x);
+  const min = parseInt(d.dataset.min || "40", 10);
+  let warFrei = false;
+  sum.innerHTML = '<span class="sperrsymbol">🔒</span> ' + text + ' <span class="schloss"></span>';
+  const symbolEl = sum.querySelector(".sperrsymbol");
+  const noteEl = sum.querySelector(".schloss");
+
+  function istFrei() { return felder.every(f => feldReicht(f, min)); }
+
+  function pruefe() {
+    const fehlt = felder.filter(f => !feldReicht(f, min));
+    const frei = fehlt.length === 0;
+    d.classList.toggle("gesperrt", !frei);
+    d.classList.toggle("frei", frei);
+    if (!frei && d.open) d.open = false;
+    let note;
+    if (frei) note = "– jetzt vergleichen";
+    else {
+      const namen = fehlt.map(f => FELDNAMEN[f] || f);
+      note = "– zuerst ausfüllen: " + namen.join(", ");
+      if (fehlt.length === 1 && fehlt[0].indexOf("zeichnung:") !== 0) {
+        const el = document.getElementById(fehlt[0]);
+        if (el && el.tagName === "TEXTAREA")
+          note = "– noch " + Math.max(1, min - (el.value || "").trim().length) + " Zeichen in „" + (FELDNAMEN[fehlt[0]] || fehlt[0]) + "“";
+      }
+    }
+    if (symbolEl.textContent !== (frei ? "🔓" : "🔒")) symbolEl.textContent = frei ? "🔓" : "🔒";
+    if (noteEl.textContent !== note) noteEl.textContent = note;
+    if (frei && !warFrei) { warFrei = true; }
+    return frei;
+  }
+  sperren.push(pruefe);
+
+  function blockieren(e) {
+    if (istFrei()) {
+      sperrpause = true;
+      setTimeout(() => { sperrpause = false; sperrenPruefen(); }, 0);
+      if (!d.open) {
+        const schnapp = felder.map(f => (FELDNAMEN[f] || f) + ": " + (feldWert(f) || "(leer)")).join(" | ");
+        protokolliere("loesung-geoeffnet", d.dataset.fuer || "", "Stand der eigenen Antwort beim Öffnen der Lösung", schnapp);
+      }
+      return;
+    }
+    e.preventDefault();
+    d.open = false;
+    pruefe();
+    d.animate([{ transform: "translateX(0)" }, { transform: "translateX(-6px)" },
+      { transform: "translateX(6px)" }, { transform: "translateX(0)" }], { duration: 220 });
+    protokolliere("loesung-gesperrt", d.dataset.fuer || "", "Lösung angeklickt, aber noch nicht freigeschaltet");
+  }
+  sum.addEventListener("click", blockieren);
+  sum.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") blockieren(e); });
+});
+let sperrpause = false;
+function sperrenPruefen() { if (sperrpause) return; sperren.forEach(f => f()); }
+
+/* ---------- Eingaben erfassen ---------- */
+document.querySelectorAll("table.messtabelle").forEach(tab => {
+  const kopf = [...tab.querySelectorAll("tr:first-child td, tr:first-child th")].map(t => t.textContent.trim());
+  const name = tab.dataset.label || tab.id || "Tabelle";
+  tab.querySelectorAll("input").forEach((inp, k) => {
+    if (!inp.id) inp.id = (tab.id || "tab") + "-" + k;
+    FELDNAMEN[inp.id] = name + " " + (kopf[k + 1] || k + 1) + " °C";
+  });
+});
+const letzteWerte = {};
+function erfassen(el) {
+  if (!el.id) return;
+  const v = (el.value || "").trim();
+  if (letzteWerte[el.id] === v) return;
+  letzteWerte[el.id] = v;
+  protokolliere("eingabe", el.id, v);
+}
+document.querySelectorAll("textarea, input[type=text], td input, .karte input").forEach(el => {
+  if (el.type === "range" || el.id === "tokenfeld") return;
+  el.addEventListener("change", () => { erfassen(el); sperrenPruefen(); });
+  el.addEventListener("blur", () => { erfassen(el); sperrenPruefen(); });
+  el.addEventListener("input", () => { sperrenPruefen(); if (el.tagName === "TEXTAREA") verzoegertErfassen(el); });
+});
+let erfassTimer = null;
+function verzoegertErfassen(el) {
+  clearTimeout(erfassTimer);
+  erfassTimer = setTimeout(() => erfassen(el), 4000);
+}
+
+/* ---------- Speichern / Wiederherstellen ---------- */
+function zustand() {
+  const felderWerte = {};
+  document.querySelectorAll("textarea, input[type=text], td input").forEach(el => {
+    if (el.id && el.id !== "tokenfeld" && el.value) felderWerte[el.id] = el.value;
+  });
+  const striche = {};
+  Object.keys(zeichnungen).forEach(zid => { striche[zid] = zeichnungen[zid].striche; });
+  return {
+    version: PROTOKOLL_VERSION, gestartet: stempel(gestartet), gespeichert: stempel(),
+    name: (document.getElementById("i-name") || {}).value || "",
+    klasse: (document.getElementById("i-klasse") || {}).value || "",
+    felder: felderWerte, striche: striche, eintraege: protokollEintraege
+  };
+}
+let speicherTimer = null;
+function speichern() {
+  clearTimeout(speicherTimer);
+  speicherTimer = setTimeout(() => {
+    try { localStorage.setItem(SPEICHER, JSON.stringify(zustand())); } catch (e) { }
+  }, 600);
+}
+function wiederherstellen(z) {
+  Object.keys(z.felder || {}).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = z.felder[id]; letzteWerte[id] = String(z.felder[id]).trim(); }
+  });
+  Object.keys(z.striche || {}).forEach(zid => {
+    if (zeichnungen[zid]) { zeichnungen[zid].striche = z.striche[zid] || []; zeichnungen[zid].malen(); }
+  });
+  (z.eintraege || []).forEach(e => protokollEintraege.push(Object.freeze(e)));
+  protokolliere("wiederhergestellt", "", "Protokoll aus dem Zwischenspeicher fortgesetzt (" + (z.eintraege || []).length + " frühere Einträge)");
+  sperrenPruefen(); chipMalen();
+}
+(function angebotPruefen() {
+  let z = null;
+  try { const roh = localStorage.getItem(SPEICHER); if (roh) z = JSON.parse(roh); } catch (e) { }
+  if (!z || !z.eintraege || !z.eintraege.length) return;
+  const banner = document.createElement("div");
+  banner.className = "karte warn";
+  banner.innerHTML = '<h4>Angefangenes Protokoll gefunden</h4><p>Auf diesem Gerät liegt ein Protokoll von <b>' +
+    (z.gespeichert || z.gestartet) + '</b> mit ' + z.eintraege.length + ' Einträgen' +
+    (z.name ? ' (' + z.name.replace(/</g, "&lt;") + ')' : '') + '.</p>';
+  const w = document.createElement("button"); w.className = "knopf voll"; w.textContent = "Daran weiterarbeiten";
+  const n = document.createElement("button"); n.className = "knopf"; n.textContent = "Neu beginnen (löscht das alte)";
+  const p = document.createElement("p"); p.appendChild(w); p.appendChild(document.createTextNode(" ")); p.appendChild(n);
+  banner.appendChild(p);
+  w.addEventListener("click", () => { wiederherstellen(z); banner.remove(); });
+  n.addEventListener("click", () => {
+    try { localStorage.removeItem(SPEICHER); } catch (e) { }
+    protokolliere("neu", "", "Neues Protokoll begonnen, altes verworfen");
+    banner.remove();
+  });
+  const ziel = document.querySelector("section.phase");
+  ziel.insertBefore(banner, ziel.children[2]);
+})();
+
+/* ---------- Ausgabe: Text, Protokolldatei, Versand ---------- */
+function sammleFelder() {
+  const liste = [];
+  document.querySelectorAll("[data-label]").forEach(el => {
+    liste.push([el.id || el.dataset.zid || "", el.dataset.label]);
+  });
+  return liste;
+}
+function eintraegeInhalt() {
+  const liste = [];
+  sammleFelder().forEach(([id, titel]) => {
+    if (!id) return;
+    let wert = antwortenRoh[id];
+    const el = document.getElementById(id);
+    if (el && el.tagName === "TABLE") wert = tabellenText(el);
+    else if (el && el.value !== undefined) wert = el.value.trim();
+    else if (!wert && zeichnungen[id]) {
+      wert = zeichnungen[id].striche.length
+        ? zeichnungen[id].striche.length + " Striche gezeichnet (Bild im Protokoll)" : "";
+    }
+    if (!wert || !String(wert).trim()) return;
+    liste.push([titel, String(wert).trim()]);
+  });
+  return liste;
+}
+function tabellenText(tab) {
+  const kopf = [...tab.querySelectorAll("tr:first-child td, tr:first-child th")].map(t => t.textContent.trim());
+  const werte = [...tab.querySelectorAll("input")].map(i => (i.value || "").trim());
+  return werte.map((w, k) => w ? (kopf[k + 1] || "?") + " °C: " + w + " kΩ" : null).filter(Boolean).join(" · ");
+}
+function namen() { return ((document.getElementById("i-name") || {}).value || "").trim(); }
+function klasse() { return ((document.getElementById("i-klasse") || {}).value || "").trim(); }
+function betreff() { return "Physik Kennlinien – " + (namen() || "ohne Namen") + (klasse() ? " (" + klasse() + ")" : ""); }
+function dateiname() {
+  const roh = "Protokoll_Kennlinien_" + (namen() || "ohneNamen") + (klasse() ? "_" + klasse() : "");
+  return roh.replace(/[^A-Za-z0-9_äöüÄÖÜß-]+/g, "_").slice(0, 80);
+}
+function textFassung() {
+  let t = "Ergebnisse Physik – Kennlinien (Konstantandraht, Glühlämpchen, NTC)\n";
+  t += "Namen: " + (namen() || "ohne Namen") + "\nKlasse: " + (klasse() || "–") + "\n";
+  t += "Bearbeitet: " + stempel(gestartet) + " bis " + stempel() + "\n";
+  t += "----------------------------------------\n";
+  eintraegeInhalt().forEach(([titel, wert]) => { t += "\n" + titel + ":\n" + wert + "\n"; });
+  const gez = Object.keys(zeichnungen).filter(z => zeichnungen[z].striche.length);
+  t += "\nZeichnungen: " + (gez.length ? gez.join(", ") + " (nur in der Protokolldatei enthalten, nicht in dieser Textmail)" : "keine");
+  t += "\nProtokolleinträge: " + protokollEintraege.length + "\n";
+  t += "----------------------------------------\n";
+  return t;
+}
+function sicher(x) {
+  return String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function protokollHtml() {
+  const z = zustand();
+  const bilder = Object.keys(zeichnungen).map(zid => {
+    const d = zeichnungBild(zid);
+    return d ? '<figure><figcaption>' + sicher(FELDNAMEN["zeichnung:" + zid] || zid) +
+      ' – ' + zeichnungen[zid].striche.length + ' Striche</figcaption><img src="' + d + '" alt="Zeichnung ' + sicher(zid) + '"></figure>' : "";
+  }).join("");
+  const antwortenHtml = eintraegeInhalt().map(([t, w]) =>
+    "<h3>" + sicher(t) + "</h3><p>" + sicher(w).replace(/\n/g, "<br>") + "</p>").join("");
+  const logHtml = protokollEintraege.map(e =>
+    "<tr><td>" + e.nr + "</td><td>" + sicher(e.zeit) + "</td><td>" + sicher(e.art) + "</td><td>" +
+    sicher(e.feld) + "</td><td>" + sicher(e.wert) + (e.zusatz ? "<br><i>" + sicher(e.zusatz) + "</i>" : "") + "</td></tr>").join("");
+  return '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8">' +
+    '<title>' + sicher(betreff()) + '</title><style>' +
+    'body{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;color:#1a2229;line-height:1.5}' +
+    'h1{font-size:1.3rem;color:#0b5aa0}h2{font-size:1.05rem;color:#0b5aa0;border-bottom:1px solid #cfd8de;padding-bottom:.2rem;margin-top:2rem}' +
+    'h3{font-size:.95rem;margin:1rem 0 .2rem}p{margin:.2rem 0 .6rem}' +
+    'table{border-collapse:collapse;width:100%;font-size:.8rem}td,th{border:1px solid #cfd8de;padding:.25rem .4rem;text-align:left;vertical-align:top}' +
+    'th{background:#e8f1f9}figure{margin:1rem 0}figcaption{font-size:.85rem;color:#4a5560;margin-bottom:.2rem}' +
+    'img{max-width:100%;border:1px solid #cfd8de;border-radius:6px}' +
+    'code{font-size:.75rem;word-break:break-all}' +
+    '.kopf{background:#e8f1f9;border:1px solid #8fbde0;border-radius:8px;padding:.6rem .9rem}</style></head><body>' +
+    '<h1>Physik – Kennlinien: Protokoll der Doppelstunde</h1>' +
+    '<div class="kopf"><b>Namen:</b> ' + sicher(namen() || "ohne Namen") +
+    ' &nbsp;·&nbsp; <b>Klasse:</b> ' + sicher(klasse() || "–") +
+    '<br><b>Bearbeitet:</b> ' + sicher(stempel(gestartet)) + " bis " + sicher(stempel()) +
+    ' &nbsp;·&nbsp; <b>Protokolleinträge:</b> ' + protokollEintraege.length + '</div>' +
+    (letzterToken ? '<h2>Ergebnis-Code</h2><p><code>' + sicher(letzterToken) + '</code></p>' : '') +
+    '<h2>Antworten</h2>' + (antwortenHtml || "<p>keine Eingaben</p>") +
+    '<h2>Zeichnungen</h2>' + (bilder || "<p>keine Zeichnungen</p>") +
+    '<h2>Verlaufsprotokoll</h2>' +
+    '<p style="font-size:.85rem;color:#4a5560">Jeder Eintrag wurde beim Entstehen angehängt und danach nicht mehr verändert. ' +
+    'Einträge der Art <i>loesung-geoeffnet</i> halten fest, was zum Zeitpunkt des Öffnens einer Musterlösung im eigenen Feld stand.</p>' +
+    '<table><tr><th>Nr.</th><th>Zeit</th><th>Art</th><th>Feld</th><th>Inhalt</th></tr>' + logHtml + '</table>' +
+    '<h2>Rohdaten</h2><p style="font-size:.85rem;color:#4a5560">Maschinenlesbare Fassung dieses Protokolls (JSON, ohne Bilder):</p>' +
+    '<script type="application/json" id="rohdaten">' + JSON.stringify(z).replace(/</g, "\\u003c") + '<\/script>' +
+    '<p style="font-size:.8rem;color:#607080">Erzeugt vom Selbstlern-Material: Kennlinien.</p></body></html>';
+}
+function herunterladen(name, inhalt, typ) {
+  const b = new Blob([inhalt], { type: typ });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(b); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000);
+}
+function nameFehlt() {
+  if (namen()) return false;
+  hinweis("<b style='color:#c62828'>Bitte zuerst die Namen eintragen</b> – sonst weiß die Lehrkraft nicht, von wem die Abgabe kommt.");
+  const el = document.getElementById("i-name"); el.focus(); el.scrollIntoView({ block: "center" });
+  return true;
+}
+function hinweis(html) { document.getElementById("mail-hinweis").innerHTML = html; }
+function tokenHinweis(html) { document.getElementById("token-hinweis").innerHTML = html; }
+
+/* ============================================================
+   Ergebnis-Token – serverlose Auswertung
+   Trägt die Diagnose (Auswahlen, Zahlen, Exit-Ticket), nicht die
+   vollständigen Aufsätze. Format und Kodierung stehen in bau/token.js
+   und sind in der Auswertungsdatei identisch.
+   ============================================================ */
+/* ===========================================================================
+   Ergebnis-Token – gemeinsamer Baustein für Schülerdatei und Auswertungsdatei.
+   Wird von bau/einbetten.py in beide HTML-Dateien hineinkopiert, damit beide
+   garantiert dasselbe Format sprechen und es keine zweite Wahrheit gibt.
+
+   Format:   KL1C.<base64url>   komprimiert (deflate-raw)
+             KL1R.<base64url>   unkomprimiert (Rückfallebene)
+
+   Entwurfsentscheidung: Der Token trägt die DIAGNOSE (Auswahlen, Zahlen,
+   Exit-Ticket), nicht die vollständigen Aufsätze. Die ausführlichen Antworten
+   und die Zeichnungen gehen weiterhin als Protokolldatei per Mail. Der Token
+   ist das, was die Lehrkraft in der Stunde in 30 Sekunden auswerten kann.
+   =========================================================================== */
+
+const TOKEN_MUSTER = /KL1[CR]\.[A-Za-z0-9_-]{16,}/g;
+
+function b64urlKodieren(bytes) {
+  let s = "";
+  for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function b64urlDekodieren(text) {
+  let s = String(text).replace(/-/g, "+").replace(/_/g, "/");
+  while (s.length % 4) s += "=";
+  const roh = atob(s);
+  const out = new Uint8Array(roh.length);
+  for (let i = 0; i < roh.length; i++) out[i] = roh.charCodeAt(i);
+  return out;
+}
+
+/* deflate-raw gibt es in Safari ab 16.4 und in Chrome ab 80. Fehlt es, wird
+   unkomprimiert kodiert – der Token wird dann länger, bleibt aber gültig. */
+async function tokenAusObjekt(objekt) {
+  const roh = new TextEncoder().encode(JSON.stringify(objekt));
+  let art = "R", daten = roh;
+  try {
+    if (typeof CompressionStream === "function") {
+      const cs = new CompressionStream("deflate-raw");
+      const w = cs.writable.getWriter();
+      w.write(roh); w.close();
+      const komp = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+      if (komp.length < roh.length) { art = "C"; daten = komp; }
+    }
+  } catch (e) { /* Rückfall auf unkomprimiert */ }
+  return "KL1" + art + "." + b64urlKodieren(daten);
+}
+
+async function objektAusToken(token) {
+  const t = String(token).trim();
+  if (!/^KL1[CR]\./.test(t)) throw new Error("kein KL1-Code");
+  const art = t[3];
+  let bytes;
+  try {
+    bytes = b64urlDekodieren(t.slice(5));
+  } catch (e) {
+    throw new Error("Code enthält ungültige Zeichen – beim Kopieren wohl etwas verlorengegangen");
+  }
+  let roh = bytes;
+  if (art === "C") {
+    if (typeof DecompressionStream !== "function")
+      throw new Error("Dieser Browser kann komprimierte Codes nicht lesen (DecompressionStream fehlt). "
+        + "Der Code lässt sich in einem aktuellen Safari oder Chrome öffnen.");
+    const ds = new DecompressionStream("deflate-raw");
+    const w = ds.writable.getWriter();
+    /* Beide Zusagen abfangen: bei beschädigten Daten lehnt der Writer ab, und
+       eine unbehandelte Ablehnung würde als Seitenfehler nach oben schlagen. */
+    w.write(bytes).catch(() => { });
+    w.close().catch(() => { });
+    try {
+      roh = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+    } catch (e) {
+      throw new Error("Code beschädigt oder abgeschnitten – häufigste Ursache: "
+        + "das Mailprogramm hat eine lange Zeile umbrochen");
+    }
+  }
+  let text;
+  try {
+    text = new TextDecoder().decode(roh);
+  } catch (e) {
+    throw new Error("Code beschädigt (keine lesbaren Zeichen)");
+  }
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+    throw new Error("Code unvollständig – der Inhalt ließ sich nicht lesen");
+  }
+}
+
+
+let letzterToken = "";
+
+function textVon(id) {
+  const el = document.getElementById(id);
+  return el ? (el.value || "").trim() : "";
+}
+function kuerze(s, n) {
+  const t = String(s || "").replace(/\s+/g, " ").trim();
+  return t.length > n ? t.slice(0, n - 1) + "…" : t;
+}
+function tokenDaten() {
+  const tl = {};
+  ["t-vermutung", "t-k1", "t-k2", "t-einschalt", "t-auswertung", "t-gegen",
+   "t-a2", "t-a3", "t-a4", "t-a5"].forEach(id => {
+    tl[id.replace("t-", "")] = textVon(id).length;
+  });
+  const mess = [...document.querySelectorAll("#tab-mess input")].map(i => {
+    const v = parseFloat(String(i.value).replace(",", "."));
+    return isNaN(v) ? null : Math.round(v * 100) / 100;
+  });
+  const zGezeichnet = Object.keys(zeichnungen).filter(z => zeichnungen[z].striche.length).length;
+  return {
+    v: 1, k: "kennlinien",
+    n: kuerze(namen(), 60), c: kuerze(klasse(), 12),
+    b: stempel(gestartet).slice(0, 16),
+    d: Math.max(0, Math.round((Date.now() - gestartet.getTime()) / 60000)),
+    p: tokenWahl["mc-prognose"] === undefined ? -1 : tokenWahl["mc-prognose"],
+    s: tokenWahl["mc-check"] === undefined ? -1 : tokenWahl["mc-check"],
+    q: quizAntworten, qp: quizPunkte,
+    m: mess, mk: messRichtig,
+    lo: protokollEintraege.filter(e => e.art === "loesung-geoeffnet").length,
+    lg: protokollEintraege.filter(e => e.art === "loesung-gesperrt").length,
+    z: zGezeichnet,
+    tl: tl,
+    e1: kuerze(textVon("t-exit1"), 240),
+    e2: kuerze(textVon("t-exit2"), 240),
+    u: kuerze(textVon("t-unklar"), 160)
+  };
+}
+async function tokenErzeugen() {
+  erfassenAlle();
+  letzterToken = await tokenAusObjekt(tokenDaten());
+  document.getElementById("tokenfeld").value = letzterToken;
+  exportiert = true; chipMalen();
+  protokolliere("abgabe", "token", "Ergebnis-Code erzeugt (" + letzterToken.length + " Zeichen)");
+  return letzterToken;
+}
+document.getElementById("k-token").addEventListener("click", async () => {
+  if (nameFehlt()) { tokenHinweis("<b style='color:#c62828'>Erst die Namen eintragen</b>, dann den Code erzeugen."); return; }
+  await tokenErzeugen();
+  tokenHinweis("<b>Code erzeugt</b> (" + letzterToken.length + " Zeichen). Jetzt „Code kopieren“ und in eine Mail oder den Klassenchat einfügen. " +
+    "Der Code enthält eure Auswahlen, Messwerte und das Exit-Ticket – keine Zeichnungen.");
+  document.getElementById("tokenfeld").scrollIntoView({ block: "center", behavior: "smooth" });
+});
+document.getElementById("k-token-kopieren").addEventListener("click", async () => {
+  if (!letzterToken) { if (nameFehlt()) return; await tokenErzeugen(); }
+  kopieren(letzterToken);
+  tokenHinweis("<b>Code kopiert.</b> In eine Mail an <b>" + LEHRER_MAIL + "</b> oder in den Klassenchat einfügen.");
+});
+document.getElementById("k-token-mail").addEventListener("click", async () => {
+  if (!letzterToken) { if (nameFehlt()) return; await tokenErzeugen(); }
+  const koerper = "Ergebnis-Code der Physikstunde (Kennlinien):\n\n" + letzterToken + "\n";
+  window.location.href = "mailto:" + LEHRER_MAIL + "?subject=" + encodeURIComponent(betreff()) +
+    "&body=" + encodeURIComponent(koerper);
+  protokolliere("abgabe", "token-mail", "Ergebnis-Code per Mail geöffnet");
+  tokenHinweis("Das Mailprogramm öffnet sich mit dem Code im Text. Absenden nicht vergessen.");
+});
+
+document.getElementById("k-protokoll").addEventListener("click", () => {
+  if (nameFehlt()) return;
+  erfassenAlle();
+  herunterladen(dateiname() + ".html", protokollHtml(), "text/html");
+  exportiert = true; chipMalen();
+  protokolliere("abgabe", "protokoll", "Protokolldatei erzeugt: " + dateiname() + ".html");
+  hinweis("<b>Protokoll gespeichert</b> als <b>" + dateiname() + ".html</b> (auf dem iPad in der Dateien-App unter „Downloads“). Jetzt Schritt 2: Senden / Teilen.");
+});
+document.getElementById("k-json").addEventListener("click", () => {
+  if (nameFehlt()) return;
+  erfassenAlle();
+  const roh = zustand();
+  roh.zeichnungen = {};
+  Object.keys(zeichnungen).forEach(zid => { const d = zeichnungBild(zid); if (d) roh.zeichnungen[zid] = d; });
+  herunterladen(dateiname() + ".json", JSON.stringify(roh, null, 2), "application/json");
+  exportiert = true; chipMalen();
+  protokolliere("abgabe", "json", "Rohdaten erzeugt: " + dateiname() + ".json");
+});
+document.getElementById("k-teilen").addEventListener("click", async () => {
+  if (nameFehlt()) return;
+  erfassenAlle();
+  const datei = new File([protokollHtml()], dateiname() + ".html", { type: "text/html" });
+  const daten = { title: betreff(), text: "Protokoll der Physikstunde (Kennlinien) – bitte an " + LEHRER_MAIL + " senden.\n\n" + textFassung(), files: [datei] };
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [datei] })) {
+      await navigator.share(daten);
+      exportiert = true; chipMalen();
+      protokolliere("abgabe", "teilen", "Teilen-Dialog geöffnet, Datei angehängt");
+      hinweis("Wählt im Teilen-Dialog <b>Mail</b>, tragt <b>" + LEHRER_MAIL + "</b> als Empfänger ein und sendet. Der Anhang ist euer Protokoll.");
+      return;
+    }
+  } catch (e) {
+    protokolliere("abgabe", "teilen", "Teilen abgebrochen oder nicht möglich");
+    hinweis("Teilen wurde abgebrochen. Zweiter Weg: „Protokoll speichern“, dann selbst eine Mail an <b>" + LEHRER_MAIL + "</b> schreiben und die Datei anhängen.");
+    return;
+  }
+  herunterladen(dateiname() + ".html", protokollHtml(), "text/html");
+  exportiert = true; chipMalen();
+  protokolliere("abgabe", "teilen-ersatz", "Teilen nicht verfügbar, Datei heruntergeladen");
+  hinweis("Dieses Gerät kann nicht direkt teilen. Das Protokoll wurde <b>gespeichert</b>: schreibt eine Mail an <b>" +
+    LEHRER_MAIL + "</b> und hängt die Datei <b>" + dateiname() + ".html</b> an.");
+});
+document.getElementById("k-adresse").addEventListener("click", () => {
+  kopieren(LEHRER_MAIL);
+  hinweis("Adresse <b>" + LEHRER_MAIL + "</b> kopiert – im Mailprogramm ins Feld „An“ einfügen.");
+});
+document.getElementById("k-mail").addEventListener("click", () => {
+  if (nameFehlt()) return;
+  erfassenAlle();
+  const koerper = textFassung();
+  const url = "mailto:" + LEHRER_MAIL + "?subject=" + encodeURIComponent(betreff()) + "&body=" + encodeURIComponent(koerper);
+  protokolliere("abgabe", "mailto", "Textmail geöffnet (ohne Zeichnungen)");
+  if (url.length > 1900) {
+    kopieren(koerper);
+    hinweis("Der Text ist lang und wurde <b>kopiert</b>. Mailprogramm öffnet sich – Text mit Einfügen ergänzen. <b>Achtung:</b> Zeichnungen sind in dieser Textmail nicht enthalten, dafür Weg 2 benutzen.");
+    window.location.href = "mailto:" + LEHRER_MAIL + "?subject=" + encodeURIComponent(betreff());
+    return;
+  }
+  window.location.href = url;
+  hinweis("<b>Achtung:</b> Diese Textmail enthält <b>keine Zeichnungen</b>. Wenn ihr bei A1 gezeichnet habt, benutzt zusätzlich Weg 2.");
+});
+document.getElementById("k-kopieren").addEventListener("click", () => {
+  erfassenAlle(); kopieren(textFassung());
+  hinweis("<b>Text kopiert.</b> In eine Mail an <b>" + LEHRER_MAIL + "</b> einfügen. Zeichnungen fehlen darin – dafür Weg 2.");
+});
+function erfassenAlle() {
+  document.querySelectorAll("textarea, input[type=text], td input").forEach(el => {
+    if (el.id && el.id !== "tokenfeld") erfassen(el);
+  });
+}
+function kopieren(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(() => notfallKopie(text));
+  } else notfallKopie(text);
+}
+function notfallKopie(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.left = "-9999px";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch (e) { }
+  document.body.removeChild(ta);
+}
+
+document.getElementById("k-zusammenfassung").addEventListener("click", () => {
+  erfassenAlle();
+  let html = '<div class="karte blau"><h4>Meine Ergebnisse</h4>' +
+    '<p><b>Namen:</b> ' + (sicher(namen()) || "______________________") +
+    ' &nbsp;<b>Klasse:</b> ' + (sicher(klasse()) || "________") +
+    ' &nbsp;<b>Protokolleinträge:</b> ' + protokollEintraege.length + '</p>';
+  eintraegeInhalt().forEach(([t, w]) => {
+    html += '<p style="margin:.7rem 0 0"><b>' + sicher(t) + ":</b><br>" + sicher(w).replace(/\n/g, "<br>") + "</p>";
+  });
+  Object.keys(zeichnungen).forEach(zid => {
+    const d = zeichnungBild(zid);
+    if (d) html += '<p style="margin:.7rem 0 0"><b>' + sicher(FELDNAMEN["zeichnung:" + zid] || zid) +
+      ':</b><br><img src="' + d + '" style="max-width:100%;border:1px solid #d3dae0;border-radius:6px"></p>';
+  });
+  html += "</div>";
+  const box = document.getElementById("ausgabe");
+  box.innerHTML = html;
+  box.scrollIntoView({ behavior: "smooth" });
+});
+document.getElementById("k-drucken").addEventListener("click", () => window.print());
+
+window.addEventListener("beforeunload", e => {
+  if (protokollEintraege.length > 4 && !exportiert) { e.preventDefault(); e.returnValue = ""; return ""; }
+});
+protokolliere("start", "", "Doppelstunde geöffnet");
+sperrenPruefen();
+
+/* ---------- Start ---------- */
+zeige(0);
+
+</script>
+</body>
+</html>
